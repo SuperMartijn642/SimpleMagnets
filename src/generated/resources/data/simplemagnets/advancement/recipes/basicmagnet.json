@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "simplemagnets:basicmagnet"
+        "recipes": "simplemagnets:basicmagnet"
       }
     },
     "recipe_condition": {

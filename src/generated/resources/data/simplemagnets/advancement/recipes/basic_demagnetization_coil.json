@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "simplemagnets:basic_demagnetization_coil"
+        "recipes": "simplemagnets:basic_demagnetization_coil"
       }
     },
     "recipe_condition": {
