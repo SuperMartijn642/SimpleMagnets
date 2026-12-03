@@ -1,7 +1,13 @@
 {
   "replace": false,
   "values": [
-    "simplemagnets:basic_demagnetization_coil",
-    "simplemagnets:advanced_demagnetization_coil"
+    {
+      "id": "simplemagnets:advanced_demagnetization_coil",
+      "required": true
+    },
+    {
+      "id": "simplemagnets:basic_demagnetization_coil",
+      "required": true
+    }
   ]
 }
