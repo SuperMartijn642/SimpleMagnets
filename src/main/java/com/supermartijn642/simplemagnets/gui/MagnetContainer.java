@@ -49,13 +49,13 @@ public class MagnetContainer extends ItemBaseContainer {
         // player
         for(int row = 0; row < 3; row++){
             for(int column = 0; column < 9; column++){
-                this.addSlot(new Slot(inventory, row * 9 + column + 9, 32 + 18 * column, 114 + 18 * row));
+                this.addSlot(new Slot(inventory, row * 9 + column + 9, 32 + 18 * column, 114 + 18 * row, Slot.Section.INVENTORY));
             }
         }
 
         // hot bar
         for(int column = 0; column < 9; column++){
-            this.addSlot(new Slot(inventory, column, 32 + 18 * column, 172) {
+            this.addSlot(new Slot(inventory, column, 32 + 18 * column, 172, Slot.Section.HOTBAR) {
                 public boolean mayPickup(Player player){
                     return this.index != MagnetContainer.this.slot;
                 }
