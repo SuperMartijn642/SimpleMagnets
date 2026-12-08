@@ -68,7 +68,7 @@ public class DemagnetizationCoilBlock extends BaseBlock implements EntityHolding
     private final Supplier<BaseBlockEntityType<?>> blockEntityType;
 
     public DemagnetizationCoilBlock(Supplier<Integer> maxRange, Supplier<Boolean> hasFilter, Supplier<BaseBlockEntityType<?>> blockEntityType){
-        super(false, BlockProperties.create().mapColor(MapColor.COLOR_GRAY).sound(BlockSoundSets.METAL).requiresCorrectTool().destroyTime(3).explosionResistance(5).sound(BlockSoundSets.METAL));
+        super(false, BlockProperties.create().mapColor(MapColor.COLOR_GRAY).requiresCorrectTool().destroyTime(3).explosionResistance(5).sound(BlockSoundSets.METAL));
         this.maxRange = maxRange;
         this.hasFilter = hasFilter;
         this.blockEntityType = blockEntityType;
