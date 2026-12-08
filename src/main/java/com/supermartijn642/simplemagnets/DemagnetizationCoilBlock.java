@@ -16,7 +16,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -68,7 +68,7 @@ public class DemagnetizationCoilBlock extends BaseBlock implements EntityHolding
     private final Supplier<BaseBlockEntityType<?>> blockEntityType;
 
     public DemagnetizationCoilBlock(Supplier<Integer> maxRange, Supplier<Boolean> hasFilter, Supplier<BaseBlockEntityType<?>> blockEntityType){
-        super(false, BlockProperties.create().mapColor(MapColor.COLOR_GRAY).sound(SoundType.METAL).requiresCorrectTool().destroyTime(3).explosionResistance(5).sound(SoundType.METAL));
+        super(false, BlockProperties.create().mapColor(MapColor.COLOR_GRAY).requiresCorrectTool().destroyTime(3).explosionResistance(5).sound(BlockSoundSets.METAL));
         this.maxRange = maxRange;
         this.hasFilter = hasFilter;
         this.blockEntityType = blockEntityType;

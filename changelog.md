@@ -1,3 +1,5 @@
+## Update to Minecraft 26.4
+
 ## Update to Minecraft 26.3
 
 ### Simple Magnets 1.1.12a

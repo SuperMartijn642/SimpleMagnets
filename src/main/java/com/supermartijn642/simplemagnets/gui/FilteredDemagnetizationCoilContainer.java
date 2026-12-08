@@ -1,6 +1,8 @@
 package com.supermartijn642.simplemagnets.gui;
 
+import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.CustomSlot;
+import com.supermartijn642.core.gui.CustomSlotGroup;
 import com.supermartijn642.simplemagnets.DemagnetizationCoilBlockEntity;
 import com.supermartijn642.simplemagnets.SimpleMagnets;
 import net.minecraft.core.BlockPos;
@@ -19,6 +21,7 @@ public class FilteredDemagnetizationCoilContainer extends BaseDemagnetizationCoi
 
     @Override
     protected void addSlots(Player player, DemagnetizationCoilBlockEntity entity){
+        CustomSlotGroup filterGroup = CustomSlotGroup.create(TextComponents.translation("simplemagnets.gui.magnet.filter").get(), CustomSlotGroup.TAB_ORDER_CONTAINER);
         for(int i = 0; i < 9; i++){
             int index = i;
             this.addSlot(
@@ -26,6 +29,7 @@ public class FilteredDemagnetizationCoilContainer extends BaseDemagnetizationCoi
                     .position(8 + i * 18, 90)
                     .getter(() -> FilteredDemagnetizationCoilContainer.this.validateObjectOrClose() ? FilteredDemagnetizationCoilContainer.this.object.getFilter().get(index) : ItemStack.EMPTY)
                     .canInsertExtract(false)
+                    .group(filterGroup)
                     .build().getVanillaSlot()
             );
         }

@@ -1,6 +1,8 @@
 package com.supermartijn642.simplemagnets.gui;
 
+import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.CustomSlot;
+import com.supermartijn642.core.gui.CustomSlotGroup;
 import com.supermartijn642.core.gui.ItemBaseContainer;
 import com.supermartijn642.simplemagnets.AdvancedMagnet;
 import com.supermartijn642.simplemagnets.MagnetItem;
@@ -35,6 +37,7 @@ public class MagnetContainer extends ItemBaseContainer {
     protected void addSlots(Player player, ItemStack stack){
         Inventory inventory = player.getInventory();
 
+        CustomSlotGroup filterGroup = CustomSlotGroup.create(TextComponents.translation("simplemagnets.gui.magnet.filter").get(), CustomSlotGroup.TAB_ORDER_CONTAINER);
         for(int column = 0; column < 9; column++){
             int finalColumn = column;
             this.addSlot(
@@ -42,6 +45,7 @@ public class MagnetContainer extends ItemBaseContainer {
                     .position(8 + column * 18, 80)
                     .getter(() -> this.filter.apply(finalColumn))
                     .canInsertExtract(false)
+                    .group(filterGroup)
                     .build().getVanillaSlot()
             );
         }
@@ -49,13 +53,13 @@ public class MagnetContainer extends ItemBaseContainer {
         // player
         for(int row = 0; row < 3; row++){
             for(int column = 0; column < 9; column++){
-                this.addSlot(new Slot(inventory, row * 9 + column + 9, 32 + 18 * column, 114 + 18 * row));
+                this.addSlot(new Slot(inventory, row * 9 + column + 9, 32 + 18 * column, 114 + 18 * row, Slot.Section.INVENTORY));
             }
         }
 
         // hot bar
         for(int column = 0; column < 9; column++){
-            this.addSlot(new Slot(inventory, column, 32 + 18 * column, 172) {
+            this.addSlot(new Slot(inventory, column, 32 + 18 * column, 172, Slot.Section.HOTBAR) {
                 public boolean mayPickup(Player player){
                     return this.index != MagnetContainer.this.slot;
                 }
