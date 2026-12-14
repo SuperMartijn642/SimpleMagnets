@@ -1,3 +1,6 @@
+### Simple Magnets 1.1.12.1
+- The mod will now only load on Minecraft 1.20.2
+
 ### Simple Magnets 1.1.12
 - Fixed demagnetization coil option changes not always getting saved
 
