@@ -1,3 +1,6 @@
+### Simple Magnets 1.1.12.2
+- Added back support for Curios
+
 ## Update to Minecraft 26.4
 
 ## Update to Minecraft 26.3
