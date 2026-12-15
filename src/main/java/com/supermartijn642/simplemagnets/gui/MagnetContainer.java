@@ -74,6 +74,8 @@ public class MagnetContainer extends ItemBaseContainer {
             return ItemStack.EMPTY;
 
         if(slotId < 9 && slotId >= 0){
+            if(clickType == ClickType.SWAP || clickType == ClickType.CLONE || clickType == ClickType.THROW)
+                return ItemStack.EMPTY;
             NBTTagCompound tag = this.object.getTagCompound();
             if(tag != null){
                 if(player.inventory.getItemStack().isEmpty())
