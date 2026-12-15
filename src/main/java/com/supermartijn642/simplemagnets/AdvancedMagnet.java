@@ -46,6 +46,7 @@ public class AdvancedMagnet extends MagnetItem {
                 buffer.writeInt(settings.xpRange);
                 buffer.writeBoolean(settings.isWhitelist);
                 buffer.writeBoolean(settings.isFilterDurability);
+                // The settings constructor guarantees exactly 9 entries
                 for(ItemStackTemplate stack : settings.itemFilter){
                     buffer.writeBoolean(stack != null);
                     if(stack != null)
@@ -134,6 +135,11 @@ public class AdvancedMagnet extends MagnetItem {
         public static Settings defaultSettings(){
             //noinspection Java9CollectionFactory
             return new Settings(true, SMConfig.advancedMagnetRange.get(), true, SMConfig.advancedMagnetRange.get(), false, false, Collections.unmodifiableList(Arrays.asList(new ItemStackTemplate[9])));
+        }
+
+        public Settings{
+            if(itemFilter == null || itemFilter.size() != 9)
+                throw new IllegalArgumentException("Item filter must have exactly 9 entries, not " + (itemFilter == null ? "null" : itemFilter.size()) + "!");
         }
 
         public Settings collectItems(boolean value){
