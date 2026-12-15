@@ -19,7 +19,6 @@ public class PlusMinusButton extends AbstractButtonWidget {
 
     private final boolean left;
     private final String translationKey;
-    public boolean active = true;
 
     public PlusMinusButton(int x, int y, boolean left, String translationKey, Runnable onPress){
         super(x, y, 17, 17, onPress);
@@ -42,6 +41,6 @@ public class PlusMinusButton extends AbstractButtonWidget {
     @Override
     public void render(MatrixStack poseStack, int mouseX, int mouseY){
         ScreenUtils.bindTexture(BUTTONS);
-        ScreenUtils.drawTexture(poseStack, this.x, this.y, this.width, this.height, this.left ? 0.5f : 0, (this.active ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f);
+        ScreenUtils.drawTexture(poseStack, this.x, this.y, this.width, this.height, this.left ? 0.5f : 0, (this.isActive() ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f);
     }
 }
