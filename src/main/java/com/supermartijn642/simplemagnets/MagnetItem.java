@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -70,7 +71,10 @@ public abstract class MagnetItem extends BaseItem {
                         (item.thrower == null || !item.thrower.equals(entity.getUUID()) || !item.hasPickUpDelay()) &&
                         !item.getItem().isEmpty() && !item.getPersistentData().contains("PreventRemoteMovement") && this.canPickupStack(tag, item.getItem())
                 );
-                items.forEach(item -> item.setPos(entity.getX(), entity.getY(), entity.getZ()));
+                items.forEach(item -> {
+                    item.setPos(entity.getX(), entity.getY(), entity.getZ());
+                    item.setDeltaMovement(Vec3.ZERO);
+                });
                 // Directly add items to the player's inventory when ItemPhysic is installed
                 if(!level.isClientSide && entity instanceof Player && CommonUtils.isModLoaded("itemphysic"))
                     items.forEach(item -> playerTouch(item, (Player)entity));
