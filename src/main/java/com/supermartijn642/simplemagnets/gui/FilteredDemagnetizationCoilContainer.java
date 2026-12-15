@@ -39,6 +39,8 @@ public class FilteredDemagnetizationCoilContainer extends BaseDemagnetizationCoi
             return;
 
         if(slotId >= 0 && slotId < 9){
+            if(clickType == ClickType.SWAP || clickType == ClickType.CLONE || clickType == ClickType.THROW)
+                return;
             if(this.getCarried().isEmpty())
                 this.object.updateFilter(slotId, ItemStack.EMPTY);
             else{
