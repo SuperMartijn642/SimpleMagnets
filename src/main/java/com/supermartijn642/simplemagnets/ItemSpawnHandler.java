@@ -1,14 +1,15 @@
 package com.supermartijn642.simplemagnets;
 
 import net.minecraft.entity.item.EntityItem;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -17,6 +18,8 @@ import java.util.List;
  */
 @Mod.EventBusSubscriber
 public class ItemSpawnHandler {
+
+    private static final String COIL_MARKER = "simplemagnets:coil";
 
     private static final ItemSpawnHandler SERVER = new ItemSpawnHandler(), CLIENT = new ItemSpawnHandler();
 
@@ -43,6 +46,52 @@ public class ItemSpawnHandler {
             list.removeIf(reference -> reference.get() == null || reference.get() == entity);
     }
 
+    public static boolean isInCoilArea(EntityItem item, DemagnetizationCoilBlockEntity ignored){
+        List<WeakReference<DemagnetizationCoilBlockEntity>> list = getInstance(item.world).blocks.get(item.world.provider.getDimension());
+        if(list == null)
+            return false;
+
+        boolean inArea = false;
+        Iterator<WeakReference<DemagnetizationCoilBlockEntity>> iterator = list.iterator();
+        while(iterator.hasNext()){
+            DemagnetizationCoilBlockEntity entity = iterator.next().get();
+            if(entity == null || entity.isInvalid() || !entity.hasWorld()){
+                iterator.remove();
+                continue;
+            }
+
+            if(!inArea && entity != ignored && entity.getWorld() == item.world && entity.getArea().contains(item.getPositionVector()) && entity.shouldEffectItem(item.getItem()))
+                inArea = true;
+        }
+        return inArea;
+    }
+
+    public static boolean markItem(EntityItem item){
+        NBTTagCompound data = item.getEntityData();
+        if(data.hasKey(COIL_MARKER))
+            return true;
+        // Don't take over tags set by other mods
+        if(data.hasKey("PreventRemoteMovement"))
+            return false;
+
+        data.setBoolean("PreventRemoteMovement", true);
+        // Remember whether 'AllowMachineRemoteMovement' was set by the coil, so only that gets removed again
+        data.setBoolean(COIL_MARKER, !data.hasKey("AllowMachineRemoteMovement"));
+        data.setBoolean("AllowMachineRemoteMovement", true);
+        return true;
+    }
+
+    public static void unmarkItem(EntityItem item){
+        NBTTagCompound data = item.getEntityData();
+        if(!data.hasKey(COIL_MARKER))
+            return;
+
+        data.removeTag("PreventRemoteMovement");
+        if(data.getBoolean(COIL_MARKER))
+            data.removeTag("AllowMachineRemoteMovement");
+        data.removeTag(COIL_MARKER);
+    }
+
     public static void clear(){
         SERVER.blocks.clear();
         CLIENT.blocks.clear();
@@ -57,26 +106,10 @@ public class ItemSpawnHandler {
 
         EntityItem item = (EntityItem)e.getEntity();
 
-        ItemSpawnHandler handler = getInstance(e.getWorld());
-        handler.blocks.putIfAbsent(e.getWorld().provider.getDimension(), new LinkedList<>());
-
-        List<WeakReference<DemagnetizationCoilBlockEntity>> toRemove = new ArrayList<>();
-
-        List<WeakReference<DemagnetizationCoilBlockEntity>> list = handler.blocks.get(e.getWorld().provider.getDimension());
-        for(WeakReference<DemagnetizationCoilBlockEntity> reference : list){
-            DemagnetizationCoilBlockEntity entity = reference.get();
-            if(entity == null || entity.isInvalid() || !entity.hasWorld()){
-                toRemove.add(reference);
-                continue;
-            }
-
-            if(entity.getArea().contains(item.getPositionVector()) && entity.shouldEffectItem(item.getItem())){
-                item.getEntityData().setBoolean("PreventRemoteMovement", true);
-                item.getEntityData().setBoolean("AllowMachineRemoteMovement", true);
-            }
-        }
-
-        list.removeAll(toRemove);
+        if(isInCoilArea(item, null))
+            markItem(item);
+        else
+            unmarkItem(item);
     }
 
 }
