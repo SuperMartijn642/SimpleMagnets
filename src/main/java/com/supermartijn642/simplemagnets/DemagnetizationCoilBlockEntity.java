@@ -175,9 +175,9 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
 
     @Override
     protected void readData(ValueInput input){
-        this.rangeX = input.getIntOr("rangeX", 0);
-        this.rangeY = input.getIntOr("rangeY", 0);
-        this.rangeZ = input.getIntOr("rangeZ", 0);
+        this.rangeX = Math.min(Math.max(input.getIntOr("rangeX", 0), this.minRange), this.maxRange);
+        this.rangeY = Math.min(Math.max(input.getIntOr("rangeY", 0), this.minRange), this.maxRange);
+        this.rangeZ = Math.min(Math.max(input.getIntOr("rangeZ", 0), this.minRange), this.maxRange);
         if(this.hasFilter){
             for(int i = 0; i < 9; i++)
                 this.filter.set(i, input.read("filter" + i, ItemStack.CODEC).orElse(ItemStack.EMPTY));
