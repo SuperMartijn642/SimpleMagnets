@@ -17,7 +17,6 @@ public class UpDownArrowButton extends AbstractButtonWidget {
     private static final ResourceLocation BUTTONS = new ResourceLocation("simplemagnets", "textures/up_down_arrow_buttons.png");
 
     private final boolean down;
-    public boolean active = true;
 
     public UpDownArrowButton(int x, int y, boolean down, Runnable onPress){
         super(x, y, 17, 11, onPress);
@@ -27,7 +26,7 @@ public class UpDownArrowButton extends AbstractButtonWidget {
     @Override
     public void render(int mouseX, int mouseY){
         ScreenUtils.bindTexture(BUTTONS);
-        ScreenUtils.drawTexture(this.x, this.y, this.width, this.height, this.down ? 0.5f : 0, (this.active ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f);
+        ScreenUtils.drawTexture(this.x, this.y, this.width, this.height, this.down ? 0.5f : 0, (this.isActive() ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f);
     }
 
     @Override

@@ -17,7 +17,6 @@ public class DurabilityButton extends AbstractButtonWidget {
     private static final ResourceLocation BUTTONS = new ResourceLocation("simplemagnets", "textures/durability_button.png");
 
     public boolean on = true;
-    public boolean active = true;
 
     public DurabilityButton(int x, int y, Runnable onPress){
         super(x, y, 20, 20, onPress);
@@ -30,7 +29,7 @@ public class DurabilityButton extends AbstractButtonWidget {
     @Override
     public void render(int mouseX, int mouseY){
         ScreenUtils.bindTexture(BUTTONS);
-        ScreenUtils.drawTexture(this.x, this.y, this.width, this.height, this.on ? 0 : 0.5f, (this.active ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f);
+        ScreenUtils.drawTexture(this.x, this.y, this.width, this.height, this.on ? 0 : 0.5f, (this.isActive() ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f);
     }
 
     @Override
