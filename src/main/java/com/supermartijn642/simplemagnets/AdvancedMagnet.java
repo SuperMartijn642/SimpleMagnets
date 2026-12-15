@@ -114,13 +114,13 @@ public class AdvancedMagnet extends MagnetItem {
     @Override
     protected int getRangeItems(ItemStack magnet){
         //noinspection DataFlowIssue
-        return magnet.has(SETTINGS) ? magnet.get(SETTINGS).itemRange() : SMConfig.advancedMagnetRange.get();
+        return Math.min(Math.max(magnet.has(SETTINGS) ? magnet.get(SETTINGS).itemRange() : SMConfig.advancedMagnetRange.get(), SMConfig.advancedMagnetMinRange.get()), SMConfig.advancedMagnetMaxRange.get());
     }
 
     @Override
     protected int getRangeXp(ItemStack magnet){
         //noinspection DataFlowIssue
-        return magnet.has(SETTINGS) ? magnet.get(SETTINGS).xpRange() : SMConfig.advancedMagnetRange.get();
+        return Math.min(Math.max(magnet.has(SETTINGS) ? magnet.get(SETTINGS).xpRange() : SMConfig.advancedMagnetRange.get(), SMConfig.advancedMagnetMinRange.get()), SMConfig.advancedMagnetMaxRange.get());
     }
 
     @Override
