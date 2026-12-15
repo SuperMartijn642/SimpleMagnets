@@ -59,9 +59,10 @@ public class MagnetContainer extends ItemBaseContainer {
 
         // hot bar
         for(int column = 0; column < 9; column++){
-            this.addSlot(new Slot(inventory, column, 32 + 18 * column, 172, Slot.Section.HOTBAR) {
+            int inventorySlot = column;
+            this.addSlot(new Slot(inventory, inventorySlot, 32 + 18 * column, 172, Slot.Section.HOTBAR) {
                 public boolean mayPickup(Player player){
-                    return this.index != MagnetContainer.this.slot;
+                    return inventorySlot != MagnetContainer.this.slot;
                 }
             });
         }
