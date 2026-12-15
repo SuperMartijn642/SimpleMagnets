@@ -6,6 +6,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.server.FMLServerStoppedEvent;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -32,6 +33,21 @@ public class ItemSpawnHandler {
         ItemSpawnHandler handler = getInstance(entity.getLevel());
         handler.blocks.putIfAbsent(entity.getLevel().dimension(), new LinkedList<>());
         handler.blocks.get(entity.getLevel().dimension()).add(new WeakReference<>(entity));
+    }
+
+    public static void remove(DemagnetizationCoilBlockEntity entity){
+        if(entity == null || !entity.hasLevel())
+            return;
+
+        ItemSpawnHandler handler = getInstance(entity.getLevel());
+        List<WeakReference<DemagnetizationCoilBlockEntity>> list = handler.blocks.get(entity.getLevel().dimension());
+        if(list != null)
+            list.removeIf(reference -> reference.get() == null || reference.get() == entity);
+    }
+
+    public static void clear(){
+        SERVER.blocks.clear();
+        CLIENT.blocks.clear();
     }
 
     private final HashMap<RegistryKey<World>,List<WeakReference<DemagnetizationCoilBlockEntity>>> blocks = new HashMap<>();
@@ -63,6 +79,11 @@ public class ItemSpawnHandler {
         }
 
         list.removeAll(toRemove);
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(FMLServerStoppedEvent e){
+        clear();
     }
 
 }
