@@ -1,6 +1,5 @@
 package com.supermartijn642.simplemagnets.packets.demagnetization_coil;
 
-import com.supermartijn642.core.network.BlockEntityBasePacket;
 import com.supermartijn642.core.network.PacketContext;
 import com.supermartijn642.simplemagnets.DemagnetizationCoilBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -8,7 +7,7 @@ import net.minecraft.core.BlockPos;
 /**
  * Created 7/15/2020 by SuperMartijn642
  */
-public class PacketIncreaseYRange extends BlockEntityBasePacket<DemagnetizationCoilBlockEntity> {
+public class PacketIncreaseYRange extends DemagnetizationCoilPacket {
 
     public PacketIncreaseYRange(BlockPos pos){
         super(pos);
