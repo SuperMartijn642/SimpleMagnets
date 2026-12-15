@@ -10,9 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.util.math.AxisAlignedBB;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 /**
  * Created 2/19/2021 by SuperMartijn642
@@ -42,6 +40,7 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     private boolean filterWhitelist;
     private boolean filterDurability = true; // nbt in 1.14+
     private boolean showRange;
+    private Set<ItemEntity> markedItems = new HashSet<>(), previousMarkedItems = new HashSet<>();
 
     public DemagnetizationCoilBlockEntity(BaseBlockEntityType<?> blockEntityType, int minRange, int maxRange, int range, boolean hasFilter){
         super(blockEntityType);
@@ -61,10 +60,29 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
             item -> item instanceof ItemEntity && item.isAlive() && this.shouldEffectItem(((ItemEntity)item).getItem())
         );
 
-        affectedItems.forEach(item -> {
-            item.getPersistentData().putBoolean("PreventRemoteMovement", true);
-            item.getPersistentData().putBoolean("AllowMachineRemoteMovement", true);
-        });
+        Set<ItemEntity> markedItems = this.previousMarkedItems;
+        markedItems.clear();
+        for(Entity entity : affectedItems){
+            ItemEntity item = (ItemEntity)entity;
+            if(ItemSpawnHandler.markItem(item))
+                markedItems.add(item);
+        }
+
+        // Remove the tags from items which are no longer in the area of any coil
+        for(ItemEntity item : this.markedItems){
+            if(!markedItems.contains(item) && item.isAlive() && !ItemSpawnHandler.isInCoilArea(item, null))
+                ItemSpawnHandler.unmarkItem(item);
+        }
+        this.previousMarkedItems = this.markedItems;
+        this.markedItems = markedItems;
+    }
+
+    private void unmarkItems(){
+        for(ItemEntity item : this.markedItems){
+            if(item.isAlive() && !ItemSpawnHandler.isInCoilArea(item, this))
+                ItemSpawnHandler.unmarkItem(item);
+        }
+        this.markedItems.clear();
     }
 
     public AxisAlignedBB getArea(){
@@ -198,12 +216,14 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     @Override
     public void onChunkUnloaded(){
         super.onChunkUnloaded();
+        this.unmarkItems();
         ItemSpawnHandler.remove(this);
     }
 
     @Override
     public void setRemoved(){
         super.setRemoved();
+        this.unmarkItems();
         ItemSpawnHandler.remove(this);
     }
 }
