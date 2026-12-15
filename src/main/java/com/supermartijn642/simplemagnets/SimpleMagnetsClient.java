@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -45,5 +46,10 @@ public class SimpleMagnetsClient {
     public static void onKey(InputEvent.Key e){
         if(MAGNET_TOGGLE_KEY != null && MAGNET_TOGGLE_KEY.consumeClick() && ClientUtils.getWorld() != null && Minecraft.getInstance().screen == null)
             SimpleMagnets.CHANNEL.sendToServer(new PacketToggleMagnet());
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post e){
+        MagnetItem.resolveClaims(true);
     }
 }
