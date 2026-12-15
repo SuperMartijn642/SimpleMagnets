@@ -84,12 +84,12 @@ public class MagnetContainerScreen extends ItemBaseContainerWidget<MagnetContain
 
         boolean items = !(tag.contains("items") && tag.getBoolean("items"));
         this.itemCheckbox.update(items);
-        this.leftItemButton.active = items && this.itemRange > SMConfig.advancedMagnetMinRange.get();
-        this.rightItemButton.active = items && this.itemRange < SMConfig.advancedMagnetMaxRange.get();
+        this.leftItemButton.setActive(items && this.itemRange > SMConfig.advancedMagnetMinRange.get());
+        this.rightItemButton.setActive(items && this.itemRange < SMConfig.advancedMagnetMaxRange.get());
         boolean experience = !(tag.contains("xp") && tag.getBoolean("xp"));
         this.xpCheckbox.update(experience);
-        this.leftXpButton.active = experience && this.xpRange > SMConfig.advancedMagnetMinRange.get();
-        this.rightXpButton.active = experience && this.xpRange < SMConfig.advancedMagnetMaxRange.get();
+        this.leftXpButton.setActive(experience && this.xpRange > SMConfig.advancedMagnetMinRange.get());
+        this.rightXpButton.setActive(experience && this.xpRange < SMConfig.advancedMagnetMaxRange.get());
         this.whitelistButton.update(tag.contains("whitelist") && tag.getBoolean("whitelist"));
         this.durabilityButton.update(tag.contains("filterDurability") && tag.getBoolean("filterDurability"));
     }
