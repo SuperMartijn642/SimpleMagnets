@@ -75,7 +75,10 @@ public abstract class MagnetItem extends BaseItem implements ICapabilityProvider
                         (!item.getEntityData().hasKey("simplemagnets:throwerIdMost") || !item.getEntityData().getUniqueId("simplemagnets:throwerId").equals(entity.getUniqueID()) || !item.cannotPickup()) &&
                         !item.getItem().isEmpty() && !item.getEntityData().hasKey("PreventRemoteMovement") && this.canPickupStack(tag, item.getItem())
                 );
-                items.forEach(item -> item.setPosition(entity.posX, entity.posY, entity.posZ));
+                items.forEach(item -> {
+                    item.setPosition(entity.posX, entity.posY, entity.posZ);
+                    item.motionX = item.motionY = item.motionZ = 0;
+                });
                 // Directly add items to the player's inventory when ItemPhysic is installed
                 if(!level.isRemote && entity instanceof EntityPlayer && CommonUtils.isModLoaded("itemphysic"))
                     items.forEach(item -> playerTouch(item, (EntityPlayer)entity));
