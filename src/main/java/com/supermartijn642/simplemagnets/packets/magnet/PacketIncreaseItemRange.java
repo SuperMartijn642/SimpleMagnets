@@ -4,8 +4,8 @@ import com.supermartijn642.core.network.BasePacket;
 import com.supermartijn642.core.network.PacketContext;
 import com.supermartijn642.simplemagnets.AdvancedMagnet;
 import com.supermartijn642.simplemagnets.SMConfig;
+import com.supermartijn642.simplemagnets.gui.MagnetContainer;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -26,10 +26,12 @@ public class PacketIncreaseItemRange implements BasePacket {
     public void handle(PacketContext context){
         Player player = context.getSendingPlayer();
         if(player != null){
-            ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
-            if(stack.getItem() instanceof AdvancedMagnet){
-                stack.getOrCreateTag().putInt("itemRange", Math.min(SMConfig.advancedMagnetMaxRange.get(), (stack.getOrCreateTag().contains("itemRange") ? stack.getOrCreateTag().getInt("itemRange") : SMConfig.advancedMagnetRange.get()) + 1));
-                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            if(player.containerMenu instanceof MagnetContainer){
+                ItemStack stack = player.getInventory().getItem(((MagnetContainer)player.containerMenu).slot);
+                if(stack.getItem() instanceof AdvancedMagnet){
+                    stack.getOrCreateTag().putInt("itemRange", Math.min(SMConfig.advancedMagnetMaxRange.get(), (stack.getOrCreateTag().contains("itemRange") ? stack.getOrCreateTag().getInt("itemRange") : SMConfig.advancedMagnetRange.get()) + 1));
+                    player.getInventory().setItem(((MagnetContainer)player.containerMenu).slot, stack);
+                }
             }
         }
     }
