@@ -11,6 +11,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 /**
@@ -23,6 +24,7 @@ public class SimpleMagnetsClient {
     public static void register(FMLJavaModLoadingContext context){
         RegisterKeyMappingsEvent.getBus(context.getModBusGroup()).addListener(SimpleMagnetsClient::registerKeyBindings);
         InputEvent.Key.BUS.addListener(SimpleMagnetsClient::onKey);
+        TickEvent.ClientTickEvent.Post.BUS.addListener(SimpleMagnetsClient::onClientTick);
 
         ClientRegistrationHandler handler = ClientRegistrationHandler.get("simplemagnets");
         // Screens
@@ -42,5 +44,9 @@ public class SimpleMagnetsClient {
     public static void onKey(InputEvent.Key e){
         if(MAGNET_TOGGLE_KEY != null && MAGNET_TOGGLE_KEY.consumeClick() && ClientUtils.getWorld() != null && Minecraft.getInstance().screen == null)
             SimpleMagnets.CHANNEL.sendToServer(new PacketToggleMagnet());
+    }
+
+    public static void onClientTick(TickEvent.ClientTickEvent.Post e){
+        MagnetItem.resolveClaims(true);
     }
 }
