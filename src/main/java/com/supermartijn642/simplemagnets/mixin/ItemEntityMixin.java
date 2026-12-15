@@ -21,4 +21,9 @@ public class ItemEntityMixin implements SimpleMagnetsItemEntity {
     public void simplemagnetsMarkDontPickUp(){
         this.simplemagnetsCanBePickedUp = false;
     }
+
+    @Override
+    public void simplemagnetsMarkCanBePickedUp(){
+        this.simplemagnetsCanBePickedUp = true;
+    }
 }
