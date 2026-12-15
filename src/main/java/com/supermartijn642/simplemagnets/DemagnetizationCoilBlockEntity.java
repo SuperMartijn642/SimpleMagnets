@@ -77,8 +77,10 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
             return false;
         for(int i = 0; i < 9; i++){
             ItemStack filter = this.filter.get(i);
-            if(ItemStack.areItemsEqual(filter, stack) &&
-                (!this.filterDurability || ItemStack.areItemStackTagsEqual(filter, stack)))
+            boolean equal = this.filterDurability ?
+                ItemStack.areItemsEqual(filter, stack) && ItemStack.areItemStackTagsEqual(filter, stack) :
+                ItemStack.areItemsEqualIgnoreDurability(filter, stack);
+            if(equal)
                 return this.filterWhitelist;
         }
         return !this.filterWhitelist;
