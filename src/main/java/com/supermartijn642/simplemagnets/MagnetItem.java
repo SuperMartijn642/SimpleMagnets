@@ -98,7 +98,7 @@ public abstract class MagnetItem extends BaseItem {
             Item item = itemstack.getItem();
             int i = itemstack.getCount();
 
-            if(!itemEntity.hasPickUpDelay() && (itemEntity.getOwner() == null || itemEntity.getOwner().equals(player.getUUID())) && i <= 0 || player.getInventory().add(itemstack)){
+            if(!itemEntity.hasPickUpDelay() && (itemEntity.getOwner() == null || itemEntity.getOwner().equals(player.getUUID())) && player.getInventory().add(itemstack)){
                 player.take(itemEntity, i);
                 if(itemstack.isEmpty()){
                     itemEntity.discard();
