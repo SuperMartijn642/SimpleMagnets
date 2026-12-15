@@ -21,6 +21,7 @@ import com.supermartijn642.simplemagnets.packets.demagnetization_coil.*;
 import com.supermartijn642.simplemagnets.packets.magnet.*;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /**
  * Created 7/7/2020 by SuperMartijn642
@@ -55,6 +56,7 @@ public class SimpleMagnets implements ModInitializer {
     @Override
     public void onInitialize(){
         ItemSpawnHandler.registerEventListeners();
+        ServerTickEvents.END_SERVER_TICK.register(server -> MagnetItem.resolveClaims(false));
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, world) -> {
             if(entity instanceof DemagnetizationCoilBlockEntity)
                 ((DemagnetizationCoilBlockEntity)entity).onLoad();

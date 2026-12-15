@@ -34,6 +34,7 @@ public class SimpleMagnetsClient implements ClientModInitializer {
         MAGNET_TOGGLE_KEY = new KeyMapping("simplemagnets.keys.toggle", 72/*'h'*/, "simplemagnets.keys.category");
         KeyBindingHelper.registerKeyBinding(MAGNET_TOGGLE_KEY);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            MagnetItem.resolveClaims(true);
             while(MAGNET_TOGGLE_KEY.consumeClick())
                 onKey();
         });
