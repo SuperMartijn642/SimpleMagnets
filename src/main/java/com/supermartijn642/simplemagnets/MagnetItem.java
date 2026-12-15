@@ -83,6 +83,8 @@ public abstract class MagnetItem extends BaseItem {
                 PlayerEntity player = (PlayerEntity)entity;
                 List<ExperienceOrbEntity> orbs = level.getEntitiesOfClass(ExperienceOrbEntity.class, area);
                 orbs.forEach(orb -> {
+                    if(!orb.isAlive())
+                        return;
                     orb.invulnerableTime = 0;
                     player.takeXpDelay = 0;
                     orb.playerTouch(player);
