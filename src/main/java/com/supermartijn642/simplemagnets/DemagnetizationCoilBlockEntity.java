@@ -193,4 +193,16 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     public void onLoad(){
         ItemSpawnHandler.add(this);
     }
+
+    @Override
+    public void onChunkUnloaded(){
+        super.onChunkUnloaded();
+        ItemSpawnHandler.remove(this);
+    }
+
+    @Override
+    public void setRemoved(){
+        super.setRemoved();
+        ItemSpawnHandler.remove(this);
+    }
 }
