@@ -110,7 +110,7 @@ public abstract class MagnetItem extends BaseItem {
             if(hook < 0) return;
 
             ItemStack copy = itemstack.copy();
-            if(!itemEntity.hasPickUpDelay() && (itemEntity.getOwner() == null || itemEntity.lifespan - itemEntity.getAge() <= 200 || itemEntity.getOwner().equals(player.getUUID())) && (hook == 1 || i <= 0 || player.getInventory().add(itemstack))){
+            if(!itemEntity.hasPickUpDelay() && (itemEntity.target == null || itemEntity.lifespan - itemEntity.getAge() <= 200 || itemEntity.target.equals(player.getUUID())) && (hook == 1 || i <= 0 || player.getInventory().add(itemstack))){
                 copy.setCount(copy.getCount() - itemstack.getCount());
                 ForgeEventFactory.firePlayerItemPickupEvent(player, itemEntity, copy);
                 player.take(itemEntity, i);
