@@ -18,7 +18,6 @@ public class UpDownArrowButton extends AbstractButtonWidget {
     public static final Identifier BUTTONS = Identifier.fromNamespaceAndPath("simplemagnets", "up_down_arrow_buttons");
 
     private final boolean down;
-    public boolean active = true;
 
     public UpDownArrowButton(int x, int y, boolean down, Runnable onPress){
         super(x, y, 17, 11, onPress);
@@ -27,7 +26,7 @@ public class UpDownArrowButton extends AbstractButtonWidget {
 
     @Override
     public void render(WidgetRenderContext context, GuiGraphicsHelper graphics, int mouseX, int mouseY){
-        graphics.submitSprite(BUTTONS, this.x, this.y, this.width, this.height, p -> p.uv(this.down ? 0.5f : 0, (this.active ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f));
+        graphics.submitSprite(BUTTONS, this.x, this.y, this.width, this.height, p -> p.uv(this.down ? 0.5f : 0, (this.isActive() ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f));
     }
 
     @Override
