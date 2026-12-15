@@ -72,6 +72,8 @@ public class MagnetContainer extends ItemBaseContainer {
             return;
 
         if(slotId < 9 && slotId >= 0){
+            if(input == ContainerInput.SWAP || input == ContainerInput.CLONE || input == ContainerInput.THROW)
+                return;
             AdvancedMagnet.Settings settings = this.object.get(AdvancedMagnet.SETTINGS);
             if(this.getCarried().isEmpty()){
                 if(settings != null)
