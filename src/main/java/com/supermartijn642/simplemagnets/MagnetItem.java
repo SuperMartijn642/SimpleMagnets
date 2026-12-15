@@ -25,7 +25,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -34,6 +36,8 @@ import java.util.function.Consumer;
 public abstract class MagnetItem extends BaseItem {
 
     public static final DataComponentType<Boolean> ACTIVE = DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build();
+
+    private static final Map<Entity,Entity> SERVER_CLAIMS = new IdentityHashMap<>(), CLIENT_CLAIMS = new IdentityHashMap<>();
 
     public MagnetItem(){
         super(ItemProperties.create().group(SimpleMagnets.GROUP).maxStackSize(1));
@@ -69,33 +73,63 @@ public abstract class MagnetItem extends BaseItem {
 
                 // TODO look for alternative to 'PreventRemoteMovement' tag on Fabric
 
+                // The client can't see other players' magnets, so assume any player who could pick up an item may get it first
+                List<Player> others = level.isClientSide ? level.getEntitiesOfClass(Player.class, area.inflate(2 * r), other -> other != entity && other.isAlive() && !other.isSpectator()) : List.of();
                 List<ItemEntity> items = level.getEntities(EntityType.ITEM, area,
                     item -> item.isAlive() && (!level.isClientSide || item.tickCount > 1) &&
                         (item.thrower == null || !item.thrower.equals(entity.getUUID()) || !item.hasPickUpDelay()) &&
-                        !item.getItem().isEmpty() && ((SimpleMagnetsItemEntity)item).simplemagnetsCanBePickedUp() && this.canPickupStack(stack, item.getItem())
+                        !item.getItem().isEmpty() && ((SimpleMagnetsItemEntity)item).simplemagnetsCanBePickedUp() && this.canPickupStack(stack, item.getItem()) &&
+                        !isOtherPlayerCloser(others, entity, item)
                 );
-                items.forEach(item -> {
-                    item.setPos(entity.getX(), entity.getY(), entity.getZ());
-                    item.setDeltaMovement(Vec3.ZERO);
-                });
-                // Directly add items to the player's inventory when ItemPhysic is installed
-                if(!level.isClientSide && entity instanceof Player && CommonUtils.isModLoaded("itemphysic"))
-                    items.forEach(item -> playerTouch(item, (Player)entity));
+                items.forEach(item -> claim(item, entity));
             }
 
             if(!level.isClientSide && this.canPickupXp(stack) && entity instanceof Player){
                 int r = this.getRangeXp(stack);
                 AABB area = new AABB(entity.position().add(-r, -r, -r), entity.position().add(r, r, r));
 
-                Player player = (Player)entity;
                 List<ExperienceOrb> orbs = level.getEntitiesOfClass(ExperienceOrb.class, area);
-                orbs.forEach(orb -> {
-                    orb.invulnerableTime = 0;
-                    player.takeXpDelay = 0;
-                    orb.playerTouch(player);
-                });
+                orbs.forEach(orb -> claim(orb, entity));
             }
         }
+    }
+
+    private static void claim(Entity target, Entity holder){
+        Map<Entity,Entity> claims = holder.level().isClientSide ? CLIENT_CLAIMS : SERVER_CLAIMS;
+        Entity current = claims.get(target);
+        if(current == null || holder.distanceToSqr(target) < current.distanceToSqr(target))
+            claims.put(target, holder);
+    }
+
+    private static boolean isOtherPlayerCloser(List<Player> others, Entity entity, ItemEntity item){
+        double distance = entity.distanceToSqr(item);
+        for(Player other : others){
+            if((item.thrower == null || !item.thrower.equals(other.getUUID()) || !item.hasPickUpDelay()) && other.distanceToSqr(item) < distance)
+                return true;
+        }
+        return false;
+    }
+
+    public static void resolveClaims(boolean clientSide){
+        Map<Entity,Entity> claims = clientSide ? CLIENT_CLAIMS : SERVER_CLAIMS;
+        for(Map.Entry<Entity,Entity> entry : claims.entrySet()){
+            Entity target = entry.getKey(), holder = entry.getValue();
+            if(!target.isAlive() || holder.isRemoved() || target.level() != holder.level())
+                continue;
+
+            if(target instanceof ItemEntity item){
+                item.setPos(holder.getX(), holder.getY(), holder.getZ());
+                item.setDeltaMovement(Vec3.ZERO);
+                // Directly add items to the player's inventory when ItemPhysic is installed
+                if(!clientSide && holder instanceof Player && CommonUtils.isModLoaded("itemphysic"))
+                    playerTouch(item, (Player)holder);
+            }else if(!clientSide && target instanceof ExperienceOrb orb && holder instanceof Player player){
+                orb.invulnerableTime = 0;
+                player.takeXpDelay = 0;
+                orb.playerTouch(player);
+            }
+        }
+        claims.clear();
     }
 
     /**
