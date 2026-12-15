@@ -19,7 +19,6 @@ public class ShowRangeButton extends AbstractButtonWidget {
     private static final ResourceLocation BUTTONS = ResourceLocation.fromNamespaceAndPath("simplemagnets", "textures/visualize_button.png");
 
     private final Supplier<Boolean> on;
-    public boolean active = true;
 
     public ShowRangeButton(int x, int y, Supplier<Boolean> on, Runnable onPress){
         super(x, y, 20, 20, onPress);
@@ -35,7 +34,7 @@ public class ShowRangeButton extends AbstractButtonWidget {
 
     @Override
     public void render(WidgetRenderContext context, int mouseX, int mouseY){
-        ScreenUtils.drawTexture(BUTTONS, context.poseStack(), this.x, this.y, this.width, this.height, this.on.get() ? 0 : 0.5f, this.active ? this.isFocused() ? 1 / 3f : 0 : 2 / 3f, 0.5f, 1 / 3f);
+        ScreenUtils.drawTexture(BUTTONS, context.poseStack(), this.x, this.y, this.width, this.height, this.on.get() ? 0 : 0.5f, this.isActive() ? this.isFocused() ? 1 / 3f : 0 : 2 / 3f, 0.5f, 1 / 3f);
     }
 
     @Override
