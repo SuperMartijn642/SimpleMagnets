@@ -16,6 +16,7 @@ import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
@@ -70,7 +71,10 @@ public abstract class MagnetItem extends BaseItem {
                         (item.getThrower() == null || !item.getThrower().equals(entity.getUUID()) || !item.hasPickUpDelay()) &&
                         !item.getItem().isEmpty() && !item.getPersistentData().contains("PreventRemoteMovement") && this.canPickupStack(tag, item.getItem())
                 );
-                items.forEach(item -> item.setPos(entity.getX(), entity.getY(), entity.getZ()));
+                items.forEach(item -> {
+                    item.setPos(entity.getX(), entity.getY(), entity.getZ());
+                    item.setDeltaMovement(Vec3d.ZERO);
+                });
                 // Directly add items to the player's inventory when ItemPhysic is installed
                 if(!level.isClientSide && entity instanceof PlayerEntity && CommonUtils.isModLoaded("itemphysic"))
                     items.forEach(item -> playerTouch(item, (PlayerEntity)entity));
