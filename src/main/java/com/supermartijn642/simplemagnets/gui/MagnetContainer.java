@@ -73,6 +73,8 @@ public class MagnetContainer extends ItemBaseContainer {
             return;
 
         if(slotId < 9 && slotId >= 0){
+            if(clickType == ClickType.SWAP || clickType == ClickType.CLONE || clickType == ClickType.THROW)
+                return;
             if(this.getCarried().isEmpty())
                 this.object.getOrCreateTag().remove("filter" + slotId);
             else{
