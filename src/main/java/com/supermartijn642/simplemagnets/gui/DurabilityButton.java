@@ -18,7 +18,6 @@ public class DurabilityButton extends AbstractButtonWidget {
     public static final Identifier BUTTONS = Identifier.fromNamespaceAndPath("simplemagnets", "durability_button");
 
     public boolean on = true;
-    public boolean active = true;
 
     public DurabilityButton(int x, int y, Runnable onPress){
         super(x, y, 20, 20, onPress);
@@ -30,7 +29,7 @@ public class DurabilityButton extends AbstractButtonWidget {
 
     @Override
     public void render(WidgetRenderContext context, GuiGraphicsHelper graphics, int mouseX, int mouseY){
-        graphics.submitSprite(BUTTONS, this.x, this.y, this.width, this.height, p -> p.uv(this.on ? 0 : 0.5f, (this.active ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f));
+        graphics.submitSprite(BUTTONS, this.x, this.y, this.width, this.height, p -> p.uv(this.on ? 0 : 0.5f, (this.isActive() ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f));
     }
 
     @Override
