@@ -3,3 +3,4 @@ classTweaker v1 official
 # ItemEntity
 accessible field net/minecraft/world/entity/item/ItemEntity pickupDelay I
 accessible field net/minecraft/world/entity/item/ItemEntity thrower Lnet/minecraft/world/entity/EntityReference;
+accessible field net/minecraft/world/entity/item/ItemEntity target Ljava/util/UUID;
