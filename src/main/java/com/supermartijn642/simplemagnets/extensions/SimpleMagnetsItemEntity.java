@@ -8,4 +8,6 @@ public interface SimpleMagnetsItemEntity {
     boolean simplemagnetsCanBePickedUp();
 
     void simplemagnetsMarkDontPickUp();
+
+    void simplemagnetsMarkCanBePickedUp();
 }

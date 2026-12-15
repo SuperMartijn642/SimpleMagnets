@@ -9,8 +9,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -39,6 +39,34 @@ public class ItemSpawnHandler {
         handler.blocks.get(entity.getLevel().dimension()).add(new WeakReference<>(entity));
     }
 
+    public static boolean isInCoilArea(ItemEntity item){
+        List<WeakReference<DemagnetizationCoilBlockEntity>> list = getInstance(item.getLevel()).blocks.get(item.getLevel().dimension());
+        if(list == null)
+            return false;
+
+        boolean inArea = false;
+        Iterator<WeakReference<DemagnetizationCoilBlockEntity>> iterator = list.iterator();
+        while(iterator.hasNext()){
+            DemagnetizationCoilBlockEntity entity = iterator.next().get();
+            if(entity == null || entity.isRemoved() || !entity.hasLevel()){
+                iterator.remove();
+                continue;
+            }
+
+            if(!inArea && entity.getLevel() == item.getLevel() && entity.getArea().contains(item.position()) && entity.shouldEffectItem(item.getItem()))
+                inArea = true;
+        }
+        return inArea;
+    }
+
+    public static void markItem(ItemEntity item){
+        ((SimpleMagnetsItemEntity)item).simplemagnetsMarkDontPickUp();
+    }
+
+    public static void unmarkItem(ItemEntity item){
+        ((SimpleMagnetsItemEntity)item).simplemagnetsMarkCanBePickedUp();
+    }
+
     public static void clear(){
         SERVER.blocks.clear();
         CLIENT.blocks.clear();
@@ -52,24 +80,8 @@ public class ItemSpawnHandler {
 
         ItemEntity item = (ItemEntity)spawnedEntity;
 
-        ItemSpawnHandler handler = getInstance(item.getLevel());
-        handler.blocks.putIfAbsent(item.getLevel().dimension(), new LinkedList<>());
-
-        List<WeakReference<DemagnetizationCoilBlockEntity>> toRemove = new ArrayList<>();
-
-        List<WeakReference<DemagnetizationCoilBlockEntity>> list = handler.blocks.get(item.getLevel().dimension());
-        for(WeakReference<DemagnetizationCoilBlockEntity> reference : list){
-            DemagnetizationCoilBlockEntity entity = reference.get();
-            if(entity == null || entity.isRemoved() || !entity.hasLevel()){
-                toRemove.add(reference);
-                continue;
-            }
-
-            if(entity.getArea().contains(item.position()) && entity.shouldEffectItem(item.getItem()))
-                ((SimpleMagnetsItemEntity)item).simplemagnetsMarkDontPickUp();
-        }
-
-        list.removeAll(toRemove);
+        if(isInCoilArea(item))
+            markItem(item);
     }
 
 }

@@ -8,6 +8,7 @@ import com.supermartijn642.simplemagnets.gui.FilteredDemagnetizationCoilContaine
 import com.supermartijn642.simplemagnets.gui.MagnetContainerScreen;
 import com.supermartijn642.simplemagnets.packets.magnet.PacketToggleMagnet;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
@@ -30,6 +31,11 @@ public class SimpleMagnetsClient implements ClientModInitializer {
         // Block entity renderer
         handler.registerCustomBlockEntityRenderer(() -> SimpleMagnets.basic_demagnetization_coil_tile, DemagnetizationCoilBlockEntityRenderer::new);
         handler.registerCustomBlockEntityRenderer(() -> SimpleMagnets.advanced_demagnetization_coil_tile, DemagnetizationCoilBlockEntityRenderer::new);
+
+        ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, world) -> {
+            if(entity instanceof DemagnetizationCoilBlockEntity)
+                ((DemagnetizationCoilBlockEntity)entity).onLoad();
+        });
 
         MAGNET_TOGGLE_KEY = new KeyMapping("simplemagnets.keys.toggle", 72/*'h'*/, "simplemagnets.keys.category");
         KeyBindingHelper.registerKeyBinding(MAGNET_TOGGLE_KEY);
