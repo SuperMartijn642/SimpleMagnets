@@ -82,11 +82,11 @@ public class MagnetContainerScreen extends ItemBaseContainerWidget<MagnetContain
             settings = AdvancedMagnet.Settings.defaultSettings();
 
         this.itemCheckbox.update(settings.collectItems());
-        this.leftItemButton.active = settings.collectItems() && settings.itemRange() > SMConfig.advancedMagnetMinRange.get();
-        this.rightItemButton.active = settings.collectItems() && settings.itemRange() < SMConfig.advancedMagnetMaxRange.get();
+        this.leftItemButton.setActive(settings.collectItems() && settings.itemRange() > SMConfig.advancedMagnetMinRange.get());
+        this.rightItemButton.setActive(settings.collectItems() && settings.itemRange() < SMConfig.advancedMagnetMaxRange.get());
         this.xpCheckbox.update(settings.collectXp());
-        this.leftXpButton.active = settings.collectXp() && settings.xpRange() > SMConfig.advancedMagnetMinRange.get();
-        this.rightXpButton.active = settings.collectXp() && settings.xpRange() < SMConfig.advancedMagnetMaxRange.get();
+        this.leftXpButton.setActive(settings.collectXp() && settings.xpRange() > SMConfig.advancedMagnetMinRange.get());
+        this.rightXpButton.setActive(settings.collectXp() && settings.xpRange() < SMConfig.advancedMagnetMaxRange.get());
         this.whitelistButton.update(settings.isWhitelist());
         this.durabilityButton.update(settings.isFilterDurability());
     }
