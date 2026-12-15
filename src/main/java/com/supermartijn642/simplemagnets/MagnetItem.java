@@ -100,7 +100,6 @@ public abstract class MagnetItem extends BaseItem {
      */
     private static void playerTouch(ItemEntity itemEntity, Player player){
         if(!itemEntity.level().isClientSide){
-            if(itemEntity.hasPickUpDelay()) return;
             ItemStack itemstack = itemEntity.getItem();
             Item item = itemstack.getItem();
             int i = itemstack.getCount();
@@ -109,10 +108,11 @@ public abstract class MagnetItem extends BaseItem {
             if(result.isFalse()) return;
 
             ItemStack copy = itemstack.copy();
-            if((result.isTrue() || (!itemEntity.hasPickUpDelay() && (itemEntity.getTarget() == null || itemEntity.lifespan - itemEntity.getAge() <= 200 || itemEntity.getTarget().equals(player.getUUID()))))
+            if((result.isTrue() || (!itemEntity.hasPickUpDelay() && (itemEntity.getTarget() == null || itemEntity.getTarget().equals(player.getUUID()))))
                 && player.getInventory().add(itemstack)){
-                copy.setCount(copy.getCount() - itemstack.getCount());
                 EventHooks.fireItemPickupPost(itemEntity, player, copy);
+                i = copy.getCount() - itemstack.getCount();
+
                 player.take(itemEntity, i);
                 if(itemstack.isEmpty()){
                     itemEntity.discard();
