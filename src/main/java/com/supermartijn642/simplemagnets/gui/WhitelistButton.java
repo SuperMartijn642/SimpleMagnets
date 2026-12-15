@@ -18,7 +18,6 @@ public class WhitelistButton extends AbstractButtonWidget {
     private static final ResourceLocation BUTTONS = new ResourceLocation("simplemagnets", "textures/blacklist_button.png");
 
     public boolean white = true;
-    public boolean active = true;
 
     public WhitelistButton(int x, int y, Runnable onPress){
         super(x, y, 20, 20, onPress);
@@ -31,7 +30,7 @@ public class WhitelistButton extends AbstractButtonWidget {
     @Override
     public void render(MatrixStack poseStack, int mouseX, int mouseY){
         ScreenUtils.bindTexture(BUTTONS);
-        ScreenUtils.drawTexture(poseStack, this.x, this.y, this.width, this.height, this.white ? 0 : 0.5f, (this.active ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f);
+        ScreenUtils.drawTexture(poseStack, this.x, this.y, this.width, this.height, this.white ? 0 : 0.5f, (this.isActive() ? this.isFocused() ? 1 : 0 : 2) / 3f, 0.5f, 1 / 3f);
     }
 
     @Override
