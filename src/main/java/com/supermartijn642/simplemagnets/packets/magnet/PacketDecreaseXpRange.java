@@ -4,8 +4,8 @@ import com.supermartijn642.core.network.BasePacket;
 import com.supermartijn642.core.network.PacketContext;
 import com.supermartijn642.simplemagnets.AdvancedMagnet;
 import com.supermartijn642.simplemagnets.SMConfig;
+import com.supermartijn642.simplemagnets.gui.MagnetContainer;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -26,12 +26,14 @@ public class PacketDecreaseXpRange implements BasePacket {
     public void handle(PacketContext context){
         Player player = context.getSendingPlayer();
         if(player != null){
-            ItemStack stack = player.getItemInHand(InteractionHand.MAIN_HAND);
-            if(stack.getItem() instanceof AdvancedMagnet){
-                AdvancedMagnet.Settings settings = stack.get(AdvancedMagnet.SETTINGS);
-                if(settings == null)
-                    settings = AdvancedMagnet.Settings.defaultSettings();
-                stack.set(AdvancedMagnet.SETTINGS, settings.xpRange(Math.max(SMConfig.advancedMagnetMinRange.get(), settings.xpRange() - 1)));
+            if(player.containerMenu instanceof MagnetContainer){
+                ItemStack stack = player.getInventory().getItem(((MagnetContainer)player.containerMenu).slot);
+                if(stack.getItem() instanceof AdvancedMagnet){
+                    AdvancedMagnet.Settings settings = stack.get(AdvancedMagnet.SETTINGS);
+                    if(settings == null)
+                        settings = AdvancedMagnet.Settings.defaultSettings();
+                    stack.set(AdvancedMagnet.SETTINGS, settings.xpRange(Math.max(SMConfig.advancedMagnetMinRange.get(), settings.xpRange() - 1)));
+                }
             }
         }
     }
