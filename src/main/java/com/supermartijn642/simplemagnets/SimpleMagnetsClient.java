@@ -13,6 +13,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -40,10 +41,16 @@ public class SimpleMagnetsClient {
         MAGNET_TOGGLE_KEY = new KeyMapping("simplemagnets.keys.toggle", 72/*'h'*/, "simplemagnets.keys.category");
         e.register(MAGNET_TOGGLE_KEY);
         MinecraftForge.EVENT_BUS.addListener(SimpleMagnetsClient::onKey);
+        MinecraftForge.EVENT_BUS.addListener(SimpleMagnetsClient::onClientTick);
     }
 
     public static void onKey(InputEvent.Key e){
         if(MAGNET_TOGGLE_KEY != null && MAGNET_TOGGLE_KEY.consumeClick() && ClientUtils.getWorld() != null && Minecraft.getInstance().screen == null)
             SimpleMagnets.CHANNEL.sendToServer(new PacketToggleMagnet());
+    }
+
+    public static void onClientTick(TickEvent.ClientTickEvent e){
+        if(e.phase == TickEvent.Phase.END)
+            MagnetItem.resolveClaims(true);
     }
 }
