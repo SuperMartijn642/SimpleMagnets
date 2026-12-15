@@ -1,7 +1,6 @@
 package com.supermartijn642.simplemagnets;
 
 import net.minecraft.entity.item.EntityItem;
-import net.minecraft.world.DimensionType;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -30,11 +29,26 @@ public class ItemSpawnHandler {
             return;
 
         ItemSpawnHandler handler = getInstance(entity.getWorld());
-        handler.blocks.putIfAbsent(entity.getWorld().provider.getDimensionType(), new LinkedList<>());
-        handler.blocks.get(entity.getWorld().provider.getDimensionType()).add(new WeakReference<>(entity));
+        handler.blocks.putIfAbsent(entity.getWorld().provider.getDimension(), new LinkedList<>());
+        handler.blocks.get(entity.getWorld().provider.getDimension()).add(new WeakReference<>(entity));
     }
 
-    private final HashMap<DimensionType,List<WeakReference<DemagnetizationCoilBlockEntity>>> blocks = new HashMap<>();
+    public static void remove(DemagnetizationCoilBlockEntity entity){
+        if(entity == null || !entity.hasWorld())
+            return;
+
+        ItemSpawnHandler handler = getInstance(entity.getWorld());
+        List<WeakReference<DemagnetizationCoilBlockEntity>> list = handler.blocks.get(entity.getWorld().provider.getDimension());
+        if(list != null)
+            list.removeIf(reference -> reference.get() == null || reference.get() == entity);
+    }
+
+    public static void clear(){
+        SERVER.blocks.clear();
+        CLIENT.blocks.clear();
+    }
+
+    private final HashMap<Integer,List<WeakReference<DemagnetizationCoilBlockEntity>>> blocks = new HashMap<>();
 
     @SubscribeEvent
     public static void onEntitySpawn(EntityJoinWorldEvent e){
@@ -44,11 +58,11 @@ public class ItemSpawnHandler {
         EntityItem item = (EntityItem)e.getEntity();
 
         ItemSpawnHandler handler = getInstance(e.getWorld());
-        handler.blocks.putIfAbsent(e.getWorld().provider.getDimensionType(), new LinkedList<>());
+        handler.blocks.putIfAbsent(e.getWorld().provider.getDimension(), new LinkedList<>());
 
         List<WeakReference<DemagnetizationCoilBlockEntity>> toRemove = new ArrayList<>();
 
-        List<WeakReference<DemagnetizationCoilBlockEntity>> list = handler.blocks.get(e.getWorld().provider.getDimensionType());
+        List<WeakReference<DemagnetizationCoilBlockEntity>> list = handler.blocks.get(e.getWorld().provider.getDimension());
         for(WeakReference<DemagnetizationCoilBlockEntity> reference : list){
             DemagnetizationCoilBlockEntity entity = reference.get();
             if(entity == null || entity.isInvalid() || !entity.hasWorld()){

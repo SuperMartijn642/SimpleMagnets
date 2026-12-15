@@ -23,6 +23,7 @@ import com.supermartijn642.simplemagnets.packets.magnet.*;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
 
 /**
  * Created 7/7/2020 by SuperMartijn642
@@ -94,6 +95,11 @@ public class SimpleMagnets {
     public void init(FMLInitializationEvent e){
         if(CommonUtils.getEnvironmentSide().isClient())
             SimpleMagnetsClient.registerKeyBindings();
+    }
+
+    @Mod.EventHandler
+    public void onServerStopped(FMLServerStoppedEvent e){
+        ItemSpawnHandler.clear();
     }
 
     private static void register(){
