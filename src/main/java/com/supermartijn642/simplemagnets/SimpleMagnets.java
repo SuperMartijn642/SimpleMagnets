@@ -9,6 +9,7 @@ import com.supermartijn642.core.item.BaseItem;
 import com.supermartijn642.core.item.CreativeItemGroup;
 import com.supermartijn642.core.item.ItemProperties;
 import com.supermartijn642.core.network.PacketChannel;
+import com.supermartijn642.core.network.PacketDirection;
 import com.supermartijn642.core.registry.GeneratorRegistrationHandler;
 import com.supermartijn642.core.registry.RegistrationHandler;
 import com.supermartijn642.core.registry.RegistryEntryAcceptor;
@@ -54,28 +55,28 @@ public class SimpleMagnets {
 
     public SimpleMagnets(IEventBus eventBus){
         // magnets
-        CHANNEL.registerMessage(PacketToggleItems.class, PacketToggleItems::new, true);
-        CHANNEL.registerMessage(PacketIncreaseItemRange.class, PacketIncreaseItemRange::new, true);
-        CHANNEL.registerMessage(PacketDecreaseItemRange.class, PacketDecreaseItemRange::new, true);
-        CHANNEL.registerMessage(PacketToggleXp.class, PacketToggleXp::new, true);
-        CHANNEL.registerMessage(PacketIncreaseXpRange.class, PacketIncreaseXpRange::new, true);
-        CHANNEL.registerMessage(PacketDecreaseXpRange.class, PacketDecreaseXpRange::new, true);
-        CHANNEL.registerMessage(PacketToggleMagnetWhitelist.class, PacketToggleMagnetWhitelist::new, true);
-        CHANNEL.registerMessage(PacketToggleMagnet.class, PacketToggleMagnet::new, true);
-        CHANNEL.registerMessage(PacketItemInfo.class, PacketItemInfo::new, false);
-        CHANNEL.registerMessage(PacketToggleMagnetMessage.class, PacketToggleMagnetMessage::new, true);
-        CHANNEL.registerMessage(PacketToggleMagnetDurability.class, PacketToggleMagnetDurability::new, true);
+        CHANNEL.registerMessage(PacketToggleItems.class, PacketToggleItems::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketIncreaseItemRange.class, PacketIncreaseItemRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketDecreaseItemRange.class, PacketDecreaseItemRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketToggleXp.class, PacketToggleXp::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketIncreaseXpRange.class, PacketIncreaseXpRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketDecreaseXpRange.class, PacketDecreaseXpRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketToggleMagnetWhitelist.class, PacketToggleMagnetWhitelist::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketToggleMagnet.class, PacketToggleMagnet::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketItemInfo.class, PacketItemInfo::new, PacketDirection.SERVER_TO_CLIENT, false);
+        CHANNEL.registerMessage(PacketToggleMagnetMessage.class, PacketToggleMagnetMessage::new, PacketDirection.SERVER_TO_CLIENT, true);
+        CHANNEL.registerMessage(PacketToggleMagnetDurability.class, PacketToggleMagnetDurability::new, PacketDirection.CLIENT_TO_SERVER, true);
 
         // demagnetization coils
-        CHANNEL.registerMessage(PacketDecreaseXRange.class, PacketDecreaseXRange::new, true);
-        CHANNEL.registerMessage(PacketDecreaseYRange.class, PacketDecreaseYRange::new, true);
-        CHANNEL.registerMessage(PacketDecreaseZRange.class, PacketDecreaseZRange::new, true);
-        CHANNEL.registerMessage(PacketIncreaseXRange.class, PacketIncreaseXRange::new, true);
-        CHANNEL.registerMessage(PacketIncreaseYRange.class, PacketIncreaseYRange::new, true);
-        CHANNEL.registerMessage(PacketIncreaseZRange.class, PacketIncreaseZRange::new, true);
-        CHANNEL.registerMessage(PacketToggleDurability.class, PacketToggleDurability::new, true);
-        CHANNEL.registerMessage(PacketToggleWhitelist.class, PacketToggleWhitelist::new, true);
-        CHANNEL.registerMessage(PacketToggleShowRange.class, PacketToggleShowRange::new, true);
+        CHANNEL.registerMessage(PacketDecreaseXRange.class, PacketDecreaseXRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketDecreaseYRange.class, PacketDecreaseYRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketDecreaseZRange.class, PacketDecreaseZRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketIncreaseXRange.class, PacketIncreaseXRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketIncreaseYRange.class, PacketIncreaseYRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketIncreaseZRange.class, PacketIncreaseZRange::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketToggleDurability.class, PacketToggleDurability::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketToggleWhitelist.class, PacketToggleWhitelist::new, PacketDirection.CLIENT_TO_SERVER, true);
+        CHANNEL.registerMessage(PacketToggleShowRange.class, PacketToggleShowRange::new, PacketDirection.CLIENT_TO_SERVER, true);
 
         register();
         if(CommonUtils.getEnvironmentSide().isClient())
