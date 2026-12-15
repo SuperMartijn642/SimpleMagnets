@@ -15,6 +15,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.TickEvent;
 
 /**
  * Created 7/7/2020 by SuperMartijn642
@@ -40,10 +41,16 @@ public class SimpleMagnetsClient {
         MAGNET_TOGGLE_KEY = new KeyMapping("simplemagnets.keys.toggle", 72/*'h'*/, "simplemagnets.keys.category");
         e.register(MAGNET_TOGGLE_KEY);
         NeoForge.EVENT_BUS.addListener(SimpleMagnetsClient::onKey);
+        NeoForge.EVENT_BUS.addListener(SimpleMagnetsClient::onClientTick);
     }
 
     public static void onKey(InputEvent.Key e){
         if(MAGNET_TOGGLE_KEY != null && MAGNET_TOGGLE_KEY.consumeClick() && ClientUtils.getWorld() != null && Minecraft.getInstance().screen == null)
             SimpleMagnets.CHANNEL.sendToServer(new PacketToggleMagnet());
+    }
+
+    public static void onClientTick(TickEvent.ClientTickEvent e){
+        if(e.phase == TickEvent.Phase.END)
+            MagnetItem.resolveClaims(true);
     }
 }
