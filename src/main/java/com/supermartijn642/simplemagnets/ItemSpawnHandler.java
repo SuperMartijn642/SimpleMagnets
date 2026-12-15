@@ -1,6 +1,7 @@
 package com.supermartijn642.simplemagnets;
 
 import net.minecraft.entity.item.ItemEntity;
+import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.util.RegistryKey;
 import net.minecraft.world.World;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
@@ -9,8 +10,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.server.FMLServerStoppedEvent;
 
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -19,6 +20,8 @@ import java.util.List;
  */
 @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ItemSpawnHandler {
+
+    private static final String COIL_MARKER = "simplemagnets:coil";
 
     private static final ItemSpawnHandler SERVER = new ItemSpawnHandler(), CLIENT = new ItemSpawnHandler();
 
@@ -45,6 +48,52 @@ public class ItemSpawnHandler {
             list.removeIf(reference -> reference.get() == null || reference.get() == entity);
     }
 
+    public static boolean isInCoilArea(ItemEntity item, DemagnetizationCoilBlockEntity ignored){
+        List<WeakReference<DemagnetizationCoilBlockEntity>> list = getInstance(item.level).blocks.get(item.level.dimension());
+        if(list == null)
+            return false;
+
+        boolean inArea = false;
+        Iterator<WeakReference<DemagnetizationCoilBlockEntity>> iterator = list.iterator();
+        while(iterator.hasNext()){
+            DemagnetizationCoilBlockEntity entity = iterator.next().get();
+            if(entity == null || entity.isRemoved() || !entity.hasLevel()){
+                iterator.remove();
+                continue;
+            }
+
+            if(!inArea && entity != ignored && entity.getLevel() == item.level && entity.getArea().contains(item.position()) && entity.shouldEffectItem(item.getItem()))
+                inArea = true;
+        }
+        return inArea;
+    }
+
+    public static boolean markItem(ItemEntity item){
+        CompoundNBT data = item.getPersistentData();
+        if(data.contains(COIL_MARKER))
+            return true;
+        // Don't take over tags set by other mods
+        if(data.contains("PreventRemoteMovement"))
+            return false;
+
+        data.putBoolean("PreventRemoteMovement", true);
+        // Remember whether 'AllowMachineRemoteMovement' was set by the coil, so only that gets removed again
+        data.putBoolean(COIL_MARKER, !data.contains("AllowMachineRemoteMovement"));
+        data.putBoolean("AllowMachineRemoteMovement", true);
+        return true;
+    }
+
+    public static void unmarkItem(ItemEntity item){
+        CompoundNBT data = item.getPersistentData();
+        if(!data.contains(COIL_MARKER))
+            return;
+
+        data.remove("PreventRemoteMovement");
+        if(data.getBoolean(COIL_MARKER))
+            data.remove("AllowMachineRemoteMovement");
+        data.remove(COIL_MARKER);
+    }
+
     public static void clear(){
         SERVER.blocks.clear();
         CLIENT.blocks.clear();
@@ -59,26 +108,10 @@ public class ItemSpawnHandler {
 
         ItemEntity item = (ItemEntity)e.getEntity();
 
-        ItemSpawnHandler handler = getInstance(e.getWorld());
-        handler.blocks.putIfAbsent(e.getWorld().dimension(), new LinkedList<>());
-
-        List<WeakReference<DemagnetizationCoilBlockEntity>> toRemove = new ArrayList<>();
-
-        List<WeakReference<DemagnetizationCoilBlockEntity>> list = handler.blocks.get(e.getWorld().dimension());
-        for(WeakReference<DemagnetizationCoilBlockEntity> reference : list){
-            DemagnetizationCoilBlockEntity entity = reference.get();
-            if(entity == null || entity.isRemoved() || !entity.hasLevel()){
-                toRemove.add(reference);
-                continue;
-            }
-
-            if(entity.getArea().contains(item.position()) && entity.shouldEffectItem(item.getItem())){
-                item.getPersistentData().putBoolean("PreventRemoteMovement", true);
-                item.getPersistentData().putBoolean("AllowMachineRemoteMovement", true);
-            }
-        }
-
-        list.removeAll(toRemove);
+        if(isInCoilArea(item, null))
+            markItem(item);
+        else
+            unmarkItem(item);
     }
 
     @SubscribeEvent
