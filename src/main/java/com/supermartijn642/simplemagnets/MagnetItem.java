@@ -88,6 +88,8 @@ public abstract class MagnetItem extends BaseItem implements ICapabilityProvider
                 EntityPlayer player = (EntityPlayer)entity;
                 List<EntityXPOrb> orbs = level.getEntitiesWithinAABB(EntityXPOrb.class, area);
                 orbs.forEach(orb -> {
+                    if(orb.isDead)
+                        return;
                     orb.delayBeforeCanPickup = 0;
                     player.xpCooldown = 0;
                     orb.onCollideWithPlayer(player);
