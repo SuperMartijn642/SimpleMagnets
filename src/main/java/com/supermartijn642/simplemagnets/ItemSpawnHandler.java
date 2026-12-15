@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -32,6 +33,11 @@ public class ItemSpawnHandler {
         ItemSpawnHandler handler = getInstance(entity.getLevel());
         handler.blocks.putIfAbsent(entity.getLevel().dimension(), new LinkedList<>());
         handler.blocks.get(entity.getLevel().dimension()).add(new WeakReference<>(entity));
+    }
+
+    public static void clear(){
+        SERVER.blocks.clear();
+        CLIENT.blocks.clear();
     }
 
     private final HashMap<ResourceKey<Level>,List<WeakReference<DemagnetizationCoilBlockEntity>>> blocks = new HashMap<>();
@@ -63,6 +69,11 @@ public class ItemSpawnHandler {
         }
 
         list.removeAll(toRemove);
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent e){
+        clear();
     }
 
 }
