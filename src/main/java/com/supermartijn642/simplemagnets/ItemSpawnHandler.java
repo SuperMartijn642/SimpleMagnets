@@ -2,6 +2,7 @@ package com.supermartijn642.simplemagnets;
 
 import com.supermartijn642.simplemagnets.extensions.SimpleMagnetsItemEntity;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -26,6 +27,7 @@ public class ItemSpawnHandler {
 
     public static void registerEventListeners(){
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> onEntitySpawn(entity));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> clear());
     }
 
     public static void add(DemagnetizationCoilBlockEntity entity){
@@ -35,6 +37,11 @@ public class ItemSpawnHandler {
         ItemSpawnHandler handler = getInstance(entity.getLevel());
         handler.blocks.putIfAbsent(entity.getLevel().dimension(), new LinkedList<>());
         handler.blocks.get(entity.getLevel().dimension()).add(new WeakReference<>(entity));
+    }
+
+    public static void clear(){
+        SERVER.blocks.clear();
+        CLIENT.blocks.clear();
     }
 
     private final HashMap<ResourceKey<Level>,List<WeakReference<DemagnetizationCoilBlockEntity>>> blocks = new HashMap<>();
