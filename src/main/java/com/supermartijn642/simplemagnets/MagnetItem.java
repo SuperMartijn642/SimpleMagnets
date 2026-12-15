@@ -22,6 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -73,7 +74,10 @@ public abstract class MagnetItem extends BaseItem {
                         (item.thrower == null || !item.thrower.matches(entity) || !item.hasPickUpDelay()) &&
                         !item.getItem().isEmpty() && ((SimpleMagnetsItemEntity)item).simplemagnetsCanBePickedUp() && this.canPickupStack(stack, item.getItem())
                 );
-                items.forEach(item -> item.setPos(entity.getX(), entity.getY(), entity.getZ()));
+                items.forEach(item -> {
+                    item.setPos(entity.getX(), entity.getY(), entity.getZ());
+                    item.setDeltaMovement(Vec3.ZERO);
+                });
                 // Directly add items to the player's inventory when ItemPhysic is installed
                 if(!level.isClientSide && entity instanceof Player && CommonUtils.isModLoaded("itemphysic"))
                     items.forEach(item -> playerTouch(item, (Player)entity));
