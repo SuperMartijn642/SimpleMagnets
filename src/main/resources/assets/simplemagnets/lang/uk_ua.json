@@ -1,8 +1,8 @@
 {
-  "item.simplemagnets.basicmagnet": "Магніт",
-  "item.simplemagnets.advancedmagnet": "Просунутий магніт",
-  "block.simplemagnets.basic_demagnetization_coil": "Котушка розмагнічування",
-  "block.simplemagnets.advanced_demagnetization_coil": "Просунута котушка розмагнічування",
+  "simplemagnets.item.basicmagnet": "Магніт",
+  "simplemagnets.item.advancedmagnet": "Просунутий магніт",
+  "simplemagnets.block.basic_demagnetization_coil": "Котушка розмагнічування",
+  "simplemagnets.block.advanced_demagnetization_coil": "Просунута котушка розмагнічування",
   "simplemagnets.basicmagnet.info": "При активації може підбирати предмети та досвід на відстані до %d блоків",
   "simplemagnets.advancedmagnet.info": "При активації може підбирати предмети та досвід на відстані до %d блоків, предмети можуть бути відфільтровані",
   "simplemagnets.demagnetization_coil.info.no_filter": "Запобігає притягненню магнітами предметів на відстані до %d блоків",
@@ -15,12 +15,12 @@
   "simplemagnets.gui.magnet.items.off": "Вимк",
   "simplemagnets.gui.magnet.items.increase": "Збільшити досяжність",
   "simplemagnets.gui.magnet.items.decrease": "Зменшити досяжність",
-  "simplemagnets.gui.magnet.items.range": "Досяжність (%dx%dx%d блоків)",
+  "simplemagnets.gui.magnet.items.range": "Досяжність (%1$dx%1$dx%1$d блоків)",
   "simplemagnets.gui.magnet.xp.on": "Увімк",
   "simplemagnets.gui.magnet.xp.off": "Вимк",
   "simplemagnets.gui.magnet.xp.increase": "Збільшити дальність",
   "simplemagnets.gui.magnet.xp.decrease": "Зменшити дальність",
-  "simplemagnets.gui.magnet.xp.range": "Досяжність (%dx%dx%d блоків)",
+  "simplemagnets.gui.magnet.xp.range": "Досяжність (%1$dx%1$dx%1$d блоків)",
   "simplemagnets.gui.magnet.whitelist.on": "Білий список",
   "simplemagnets.gui.magnet.whitelist.off": "Чорний список",
   "simplemagnets.gui.demagnetization_coil.durability.on": "Відповідати NBT",
@@ -33,5 +33,5 @@
   "simplemagnets.magnets.toggle_message": "Магніт:",
   "simplemagnets.magnets.toggle_message.on": "Увімк",
   "simplemagnets.magnets.toggle_message.off": "Вимк",
-  "itemGroup.simplemagnets": "Simple Magnets"
+  "simplemagnets.item_group": "Simple Magnets"
 }
