@@ -131,11 +131,9 @@ public class AdvancedMagnet extends MagnetItem {
     public record Settings(boolean collectItems, int itemRange, boolean collectXp, int xpRange, boolean isWhitelist,
                            boolean isFilterDurability, List<ItemStackTemplate> itemFilter) {
 
-        @SuppressWarnings("Java9CollectionFactory")
-        private static final Settings DEFAULT = new Settings(true, SMConfig.advancedMagnetRange.get(), true, SMConfig.advancedMagnetRange.get(), false, false, Collections.unmodifiableList(Arrays.asList(new ItemStackTemplate[9])));
-
         public static Settings defaultSettings(){
-            return DEFAULT;
+            //noinspection Java9CollectionFactory
+            return new Settings(true, SMConfig.advancedMagnetRange.get(), true, SMConfig.advancedMagnetRange.get(), false, false, Collections.unmodifiableList(Arrays.asList(new ItemStackTemplate[9])));
         }
 
         public Settings collectItems(boolean value){
