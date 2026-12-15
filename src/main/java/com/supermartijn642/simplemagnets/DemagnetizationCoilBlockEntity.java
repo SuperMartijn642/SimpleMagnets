@@ -176,11 +176,11 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     @Override
     protected void readData(NBTTagCompound tag){
         if(tag.hasKey("rangeX"))
-            this.rangeX = tag.getInteger("rangeX");
+            this.rangeX = Math.min(Math.max(tag.getInteger("rangeX"), this.minRange), this.maxRange);
         if(tag.hasKey("rangeY"))
-            this.rangeY = tag.getInteger("rangeY");
+            this.rangeY = Math.min(Math.max(tag.getInteger("rangeY"), this.minRange), this.maxRange);
         if(tag.hasKey("rangeZ"))
-            this.rangeZ = tag.getInteger("rangeZ");
+            this.rangeZ = Math.min(Math.max(tag.getInteger("rangeZ"), this.minRange), this.maxRange);
         if(this.hasFilter){
             for(int i = 0; i < 9; i++)
                 this.filter.set(i, tag.hasKey("filter" + i) ? new ItemStack(tag.getCompoundTag("filter" + i)) : ItemStack.EMPTY);

@@ -58,12 +58,12 @@ public class AdvancedMagnet extends MagnetItem {
 
     @Override
     protected int getRangeItems(NBTTagCompound tag){
-        return tag != null && tag.hasKey("itemRange") ? tag.getInteger("itemRange") : SMConfig.advancedMagnetRange.get();
+        return Math.min(Math.max(tag != null && tag.hasKey("itemRange") ? tag.getInteger("itemRange") : SMConfig.advancedMagnetRange.get(), SMConfig.advancedMagnetMinRange.get()), SMConfig.advancedMagnetMaxRange.get());
     }
 
     @Override
     protected int getRangeXp(NBTTagCompound tag){
-        return tag != null && tag.hasKey("xpRange") ? tag.getInteger("xpRange") : SMConfig.advancedMagnetRange.get();
+        return Math.min(Math.max(tag != null && tag.hasKey("xpRange") ? tag.getInteger("xpRange") : SMConfig.advancedMagnetRange.get(), SMConfig.advancedMagnetMinRange.get()), SMConfig.advancedMagnetMaxRange.get());
     }
 
     @Override
