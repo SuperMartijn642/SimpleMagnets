@@ -12,6 +12,7 @@ import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
 /**
@@ -42,5 +43,11 @@ public class SimpleMagnetsClient {
     public static void onKey(InputEvent.KeyInputEvent e){
         if(MAGNET_TOGGLE_KEY != null && MAGNET_TOGGLE_KEY.isPressed() && ClientUtils.getWorld() != null && ClientUtils.getMinecraft().currentScreen == null)
             SimpleMagnets.CHANNEL.sendToServer(new PacketToggleMagnet());
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent e){
+        if(e.phase == TickEvent.Phase.END)
+            MagnetItem.resolveClaims(true);
     }
 }

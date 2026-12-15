@@ -25,10 +25,14 @@ import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -36,6 +40,8 @@ import java.util.function.Consumer;
  */
 @Mod.EventBusSubscriber
 public abstract class MagnetItem extends BaseItem implements ICapabilityProvider {
+
+    private static final Map<Entity,Entity> SERVER_CLAIMS = new IdentityHashMap<>(), CLIENT_CLAIMS = new IdentityHashMap<>();
 
     public MagnetItem(){
         super(ItemProperties.create().group(SimpleMagnets.GROUP).maxStackSize(1));
@@ -70,36 +76,67 @@ public abstract class MagnetItem extends BaseItem implements ICapabilityProvider
                 int r = this.getRangeItems(tag);
                 AxisAlignedBB area = new AxisAlignedBB(entity.getPositionVector().addVector(-r, -r, -r), entity.getPositionVector().addVector(r, r, r));
 
+                // The client can't see other players' magnets, so assume any player who could pick up an item may get it first
+                List<EntityPlayer> others = level.isRemote ? level.getEntitiesWithinAABB(EntityPlayer.class, area.grow(2 * r), other -> other != entity && other.isEntityAlive() && !other.isSpectator()) : Collections.emptyList();
                 List<EntityItem> items = level.getEntitiesWithinAABB(EntityItem.class, area,
                     item -> item.isEntityAlive() && (!level.isRemote || item.ticksExisted > 1) &&
                         (!item.getEntityData().hasKey("simplemagnets:throwerIdMost") || !item.getEntityData().getUniqueId("simplemagnets:throwerId").equals(entity.getUniqueID()) || !item.cannotPickup()) &&
-                        !item.getItem().isEmpty() && !item.getEntityData().hasKey("PreventRemoteMovement") && this.canPickupStack(tag, item.getItem())
+                        !item.getItem().isEmpty() && !item.getEntityData().hasKey("PreventRemoteMovement") && this.canPickupStack(tag, item.getItem()) &&
+                        !isOtherPlayerCloser(others, entity, item)
                 );
-                items.forEach(item -> {
-                    item.setPosition(entity.posX, entity.posY, entity.posZ);
-                    item.motionX = item.motionY = item.motionZ = 0;
-                });
-                // Directly add items to the player's inventory when ItemPhysic is installed
-                if(!level.isRemote && entity instanceof EntityPlayer && CommonUtils.isModLoaded("itemphysic"))
-                    items.forEach(item -> playerTouch(item, (EntityPlayer)entity));
+                items.forEach(item -> claim(item, entity));
             }
 
             if(!level.isRemote && this.canPickupXp(tag) && entity instanceof EntityPlayer){
                 int r = this.getRangeXp(tag);
                 AxisAlignedBB area = new AxisAlignedBB(entity.getPositionVector().addVector(-r, -r, -r), entity.getPositionVector().addVector(r, r, r));
 
-                EntityPlayer player = (EntityPlayer)entity;
                 List<EntityXPOrb> orbs = level.getEntitiesWithinAABB(EntityXPOrb.class, area);
-                orbs.forEach(orb -> {
-                    if(orb.isDead)
-                        return;
-                    orb.delayBeforeCanPickup = 0;
-                    player.xpCooldown = 0;
-                    orb.onCollideWithPlayer(player);
-                });
+                orbs.forEach(orb -> claim(orb, entity));
             }
         }
         stack.setTagCompound(tag);
+    }
+
+    private static void claim(Entity target, Entity holder){
+        Map<Entity,Entity> claims = holder.world.isRemote ? CLIENT_CLAIMS : SERVER_CLAIMS;
+        Entity current = claims.get(target);
+        if(current == null || holder.getDistanceSq(target) < current.getDistanceSq(target))
+            claims.put(target, holder);
+    }
+
+    private static boolean isOtherPlayerCloser(List<EntityPlayer> others, Entity entity, EntityItem item){
+        double distance = entity.getDistanceSq(item);
+        for(EntityPlayer other : others){
+            if((!item.getEntityData().hasKey("simplemagnets:throwerIdMost") || !item.getEntityData().getUniqueId("simplemagnets:throwerId").equals(other.getUniqueID()) || !item.cannotPickup()) && other.getDistanceSq(item) < distance)
+                return true;
+        }
+        return false;
+    }
+
+    public static void resolveClaims(boolean clientSide){
+        Map<Entity,Entity> claims = clientSide ? CLIENT_CLAIMS : SERVER_CLAIMS;
+        for(Map.Entry<Entity,Entity> entry : claims.entrySet()){
+            Entity target = entry.getKey(), holder = entry.getValue();
+            if(!target.isEntityAlive() || holder.isDead || target.world != holder.world)
+                continue;
+
+            if(target instanceof EntityItem){
+                EntityItem item = (EntityItem)target;
+                item.setPosition(holder.posX, holder.posY, holder.posZ);
+                item.motionX = item.motionY = item.motionZ = 0;
+                // Directly add items to the player's inventory when ItemPhysic is installed
+                if(!clientSide && holder instanceof EntityPlayer && CommonUtils.isModLoaded("itemphysic"))
+                    playerTouch(item, (EntityPlayer)holder);
+            }else if(!clientSide && target instanceof EntityXPOrb && holder instanceof EntityPlayer){
+                EntityXPOrb orb = (EntityXPOrb)target;
+                EntityPlayer player = (EntityPlayer)holder;
+                orb.delayBeforeCanPickup = 0;
+                player.xpCooldown = 0;
+                orb.onCollideWithPlayer(player);
+            }
+        }
+        claims.clear();
     }
 
     /**
@@ -180,5 +217,11 @@ public abstract class MagnetItem extends BaseItem implements ICapabilityProvider
     public static void onStartTracking(PlayerEvent.StartTracking e){
         if(!e.getEntityPlayer().world.isRemote && e.getTarget() instanceof EntityItem && e.getTarget().getEntityData().hasKey("simplemagnets:throwerIdMost"))
             SimpleMagnets.CHANNEL.sendToPlayer(e.getEntityPlayer(), new PacketItemInfo((EntityItem)e.getTarget()));
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent e){
+        if(e.phase == TickEvent.Phase.END)
+            resolveClaims(false);
     }
 }
