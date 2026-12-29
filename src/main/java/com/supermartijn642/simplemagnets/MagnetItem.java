@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.supermartijn642.core.CommonUtils;
 import com.supermartijn642.core.item.BaseItem;
 import com.supermartijn642.core.item.ItemProperties;
+import com.supermartijn642.papyrus.api.value.Filter;
 import com.supermartijn642.simplemagnets.extensions.SimpleMagnetsItemEntity;
 import com.supermartijn642.simplemagnets.packets.magnet.PacketItemInfo;
 import com.supermartijn642.simplemagnets.packets.magnet.PacketToggleMagnetMessage;
@@ -69,7 +70,8 @@ public abstract class MagnetItem extends BaseItem {
         if(stack.has(ACTIVE) && stack.get(ACTIVE)){
             if(this.canPickupItems(stack)){
                 int r = this.getRangeItems(stack);
-                AABB area = new AABB(entity.position().add(-r, -r, -r), entity.position().add(r, r, r));
+                AABB area = createArea(entity.position(), r);
+                Filter<Item> restrictions = SMConfig.itemRestrictions.get();
 
                 // TODO look for alternative to 'PreventRemoteMovement' tag on Fabric
 
@@ -79,19 +81,28 @@ public abstract class MagnetItem extends BaseItem {
                     item -> item.isAlive() && (!level.isClientSide || item.tickCount > 1) &&
                         (item.thrower == null || !item.thrower.matches(entity) || !item.hasPickUpDelay()) &&
                         !item.getItem().isEmpty() && ((SimpleMagnetsItemEntity)item).simplemagnetsCanBePickedUp() && this.canPickupStack(stack, item.getItem()) &&
-                        !isOtherPlayerCloser(others, entity, item)
+                        restrictions.test(item.getItem().getItemHolder()) && !isOtherPlayerCloser(others, entity, item)
                 );
                 items.forEach(item -> claim(item, entity));
             }
 
             if(!level.isClientSide && this.canPickupXp(stack) && entity instanceof Player){
                 int r = this.getRangeXp(stack);
-                AABB area = new AABB(entity.position().add(-r, -r, -r), entity.position().add(r, r, r));
+                AABB area = createArea(entity.position(), r);
 
                 List<ExperienceOrb> orbs = level.getEntitiesOfClass(ExperienceOrb.class, area);
                 orbs.forEach(orb -> claim(orb, entity));
             }
         }
+    }
+
+    public static AABB createArea(Vec3 position, int range){
+        return new AABB(position.add(-range, -range, -range), position.add(range, range, range));
+    }
+
+    // The size in blocks of the area
+    public static int getAreaSize(int range){
+        return range * 2;
     }
 
     private static void claim(Entity target, Entity holder){

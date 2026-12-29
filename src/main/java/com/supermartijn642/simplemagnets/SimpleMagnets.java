@@ -13,6 +13,7 @@ import com.supermartijn642.core.network.PacketDirection;
 import com.supermartijn642.core.registry.GeneratorRegistrationHandler;
 import com.supermartijn642.core.registry.RegistrationHandler;
 import com.supermartijn642.core.registry.RegistryEntryAcceptor;
+import com.supermartijn642.papyrus.api.Papyrus;
 import com.supermartijn642.simplemagnets.generators.*;
 import com.supermartijn642.simplemagnets.gui.DemagnetizationCoilContainer;
 import com.supermartijn642.simplemagnets.gui.FilteredDemagnetizationCoilContainer;
@@ -56,6 +57,8 @@ public class SimpleMagnets implements ModInitializer {
 
     @Override
     public void onInitialize(){
+        Papyrus.register(SMConfig.class);
+
         ItemSpawnHandler.registerEventListeners();
         ServerTickEvents.END_SERVER_TICK.register(server -> MagnetItem.resolveClaims(false));
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, world) -> {
@@ -102,8 +105,8 @@ public class SimpleMagnets implements ModInitializer {
         handler.registerDataComponentType("magnet_active", MagnetItem.ACTIVE);
         handler.registerDataComponentType("magnet_settings", AdvancedMagnet.SETTINGS);
         // Blocks
-        handler.registerBlock("basic_demagnetization_coil", () -> new DemagnetizationCoilBlock(SMConfig.basicCoilMaxRange, SMConfig.basicCoilFilter, () -> basic_demagnetization_coil_tile));
-        handler.registerBlock("advanced_demagnetization_coil", () -> new DemagnetizationCoilBlock(SMConfig.advancedCoilMaxRange, SMConfig.advancedCoilFilter, () -> advanced_demagnetization_coil_tile));
+        handler.registerBlock("basic_demagnetization_coil", () -> new DemagnetizationCoilBlock(SMConfig.basicCoilRange, SMConfig.basicCoilFilter, () -> basic_demagnetization_coil_tile));
+        handler.registerBlock("advanced_demagnetization_coil", () -> new DemagnetizationCoilBlock(SMConfig.advancedCoilRange, SMConfig.advancedCoilFilter, () -> advanced_demagnetization_coil_tile));
         // Block entity types
         handler.registerBlockEntityType("basic_demagnetization_coil_tile", () -> BaseBlockEntityType.create(DemagnetizationCoilBlockEntity.BasicDemagnetizationCoilBlockEntity::new, basic_demagnetization_coil));
         handler.registerBlockEntityType("advanced_demagnetization_coil_tile", () -> BaseBlockEntityType.create(DemagnetizationCoilBlockEntity.AdvancedDemagnetizationCoilBlockEntity::new, advanced_demagnetization_coil));
