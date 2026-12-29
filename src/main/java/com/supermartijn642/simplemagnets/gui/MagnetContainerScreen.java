@@ -5,6 +5,7 @@ import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.ScreenUtils;
 import com.supermartijn642.core.gui.widget.ItemBaseContainerWidget;
 import com.supermartijn642.core.gui.widget.WidgetRenderContext;
+import com.supermartijn642.papyrus.api.value.IntRangeWithDefault;
 import com.supermartijn642.simplemagnets.AdvancedMagnet;
 import com.supermartijn642.simplemagnets.SMConfig;
 import com.supermartijn642.simplemagnets.SimpleMagnets;
@@ -81,12 +82,14 @@ public class MagnetContainerScreen extends ItemBaseContainerWidget<MagnetContain
         if(settings == null)
             settings = AdvancedMagnet.Settings.defaultSettings();
 
+        IntRangeWithDefault rangeLimits = SMConfig.advancedMagnetRange.get();
+        int itemRange = AdvancedMagnet.clampRange(settings.itemRange()), xpRange = AdvancedMagnet.clampRange(settings.xpRange());
         this.itemCheckbox.update(settings.collectItems());
-        this.leftItemButton.setActive(settings.collectItems() && settings.itemRange() > SMConfig.advancedMagnetMinRange.get());
-        this.rightItemButton.setActive(settings.collectItems() && settings.itemRange() < SMConfig.advancedMagnetMaxRange.get());
+        this.leftItemButton.setActive(settings.collectItems() && itemRange > rangeLimits.min());
+        this.rightItemButton.setActive(settings.collectItems() && itemRange < rangeLimits.max());
         this.xpCheckbox.update(settings.collectXp());
-        this.leftXpButton.setActive(settings.collectXp() && settings.xpRange() > SMConfig.advancedMagnetMinRange.get());
-        this.rightXpButton.setActive(settings.collectXp() && settings.xpRange() < SMConfig.advancedMagnetMaxRange.get());
+        this.leftXpButton.setActive(settings.collectXp() && xpRange > rangeLimits.min());
+        this.rightXpButton.setActive(settings.collectXp() && xpRange < rangeLimits.max());
         this.whitelistButton.update(settings.isWhitelist());
         this.durabilityButton.update(settings.isFilterDurability());
     }
@@ -109,8 +112,8 @@ public class MagnetContainerScreen extends ItemBaseContainerWidget<MagnetContain
         AdvancedMagnet.Settings settings = stack.get(AdvancedMagnet.SETTINGS);
         if(settings == null)
             settings = AdvancedMagnet.Settings.defaultSettings();
-        ScreenUtils.drawCenteredString(context.poseStack(), TextComponents.number(settings.itemRange()).get(), 79.5f, 43);
-        ScreenUtils.drawCenteredString(context.poseStack(), TextComponents.number(settings.xpRange()).get(), 187.5f, 43);
+        ScreenUtils.drawCenteredString(context.poseStack(), TextComponents.number(AdvancedMagnet.clampRange(settings.itemRange())).get(), 79.5f, 43);
+        ScreenUtils.drawCenteredString(context.poseStack(), TextComponents.number(AdvancedMagnet.clampRange(settings.xpRange())).get(), 187.5f, 43);
 
         super.renderForeground(context, mouseX, mouseY, stack);
     }
@@ -121,9 +124,9 @@ public class MagnetContainerScreen extends ItemBaseContainerWidget<MagnetContain
         if(settings == null)
             settings = AdvancedMagnet.Settings.defaultSettings();
         if(mouseX > 79.5f - 6 && mouseX < 79.5f + 5 && mouseY > 43 - 2 && mouseY < 43 + 9)
-            ScreenUtils.drawTooltip(context.poseStack(), TextComponents.translation("simplemagnets.gui.magnet.items.range", settings.itemRange()).get(), mouseX, mouseY);
+            ScreenUtils.drawTooltip(context.poseStack(), TextComponents.translation("simplemagnets.gui.magnet.items.range", AdvancedMagnet.clampRange(settings.itemRange())).get(), mouseX, mouseY);
         if(mouseX > 187.5f - 6 && mouseX < 187.5f + 5 && mouseY > 43 - 2 && mouseY < 43 + 9)
-            ScreenUtils.drawTooltip(context.poseStack(), TextComponents.translation("simplemagnets.gui.magnet.xp.range", settings.xpRange()).get(), mouseX, mouseY);
+            ScreenUtils.drawTooltip(context.poseStack(), TextComponents.translation("simplemagnets.gui.magnet.xp.range", AdvancedMagnet.clampRange(settings.xpRange())).get(), mouseX, mouseY);
 
         super.renderTooltips(context, mouseX, mouseY, stack);
     }
