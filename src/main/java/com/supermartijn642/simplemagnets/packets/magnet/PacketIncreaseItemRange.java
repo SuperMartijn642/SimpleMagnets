@@ -3,7 +3,6 @@ package com.supermartijn642.simplemagnets.packets.magnet;
 import com.supermartijn642.core.network.BasePacket;
 import com.supermartijn642.core.network.PacketContext;
 import com.supermartijn642.simplemagnets.AdvancedMagnet;
-import com.supermartijn642.simplemagnets.SMConfig;
 import com.supermartijn642.simplemagnets.gui.MagnetContainer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
@@ -32,7 +31,9 @@ public class PacketIncreaseItemRange implements BasePacket {
                     AdvancedMagnet.Settings settings = stack.get(AdvancedMagnet.SETTINGS);
                     if(settings == null)
                         settings = AdvancedMagnet.Settings.defaultSettings();
-                    stack.set(AdvancedMagnet.SETTINGS, settings.itemRange(Math.min(SMConfig.advancedMagnetMaxRange.get(), settings.itemRange() + 1)));
+                    int oldRange = AdvancedMagnet.clampRange(settings.itemRange()), newRange = AdvancedMagnet.clampRange(oldRange + 1);
+                    if(newRange != oldRange)
+                        stack.set(AdvancedMagnet.SETTINGS, settings.itemRange(newRange));
                 }
             }
         }
