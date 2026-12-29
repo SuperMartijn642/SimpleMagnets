@@ -16,6 +16,9 @@ import net.minecraft.world.entity.player.Player;
  */
 public class PacketToggleMagnetMessage implements BasePacket {
 
+    public static final float SOUND_VOLUME = 0.4f;
+    public static final float ON_SOUND_PITCH = 0.9f, OFF_SOUND_PITCH = 0.01f;
+
     private boolean on;
 
     public PacketToggleMagnetMessage(boolean on){
@@ -43,12 +46,12 @@ public class PacketToggleMagnetMessage implements BasePacket {
                 if(SMConfig.showToggleMessage.get())
                     player.displayClientMessage(TextComponents.translation("simplemagnets.magnets.toggle_message").color(ChatFormatting.YELLOW).string(" ").translation("simplemagnets.magnets.toggle_message.off").color(ChatFormatting.RED).get(), true);
                 if(SMConfig.playToggleSound.get())
-                    player.level().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.4f, 0.01f);
+                    player.level().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, SOUND_VOLUME, OFF_SOUND_PITCH);
             }else{
                 if(SMConfig.showToggleMessage.get())
                     player.displayClientMessage(TextComponents.translation("simplemagnets.magnets.toggle_message").color(ChatFormatting.YELLOW).string(" ").translation("simplemagnets.magnets.toggle_message.on").color(ChatFormatting.GREEN).get(), true);
                 if(SMConfig.playToggleSound.get())
-                    player.level().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.4f, 0.9f);
+                    player.level().playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, SOUND_VOLUME, ON_SOUND_PITCH);
             }
         }
     }
