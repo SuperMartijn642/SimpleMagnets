@@ -64,5 +64,37 @@ public class SimpleMagnetsLanguageGenerator extends LanguageGenerator {
         // Toggle key
         this.translation("simplemagnets.keys.category", "Simple Magnets");
         this.translation("simplemagnets.keys.toggle", "Toggle Magnet");
+
+        // Config
+        this.translation("config.simplemagnets.client", "Client");
+        this.translation("config.simplemagnets.client.tooltip", "Sounds, messages and highlights, only for you");
+        this.translation("config.simplemagnets.client.playToggleSound", "Toggle sound");
+        this.translation("config.simplemagnets.client.playToggleSound.tooltip", "Plays a ding sound when a magnet is turned on or off");
+        this.translation("config.simplemagnets.client.showToggleMessage", "Toggle message");
+        this.translation("config.simplemagnets.client.showToggleMessage.tooltip", "Shows a message on screen when a magnet is turned on or off");
+        this.translation("config.simplemagnets.client.showDemagnetizationArea", "Show coil area");
+        this.translation("config.simplemagnets.client.showDemagnetizationArea.tooltip", "Highlights the area of a demagnetization coil while you look at it. The highlight that is turned on in a coil's own screen always shows");
+        this.translation("config.simplemagnets.magnets", "Magnets");
+        this.translation("config.simplemagnets.magnets.tooltip", "What magnets pick up and how far they reach");
+        this.translation("config.simplemagnets.magnets.itemRestrictions", "Item restrictions");
+        this.translation("config.simplemagnets.magnets.itemRestrictions.tooltip", "Items that no magnet can ever pick up, or the only items magnets can pick up. Applies to every magnet of every player, on top of the filter in an Advanced Magnet. Xp isn't affected");
+        this.translation("config.simplemagnets.magnets.basicMagnetRange", "Basic Magnet range");
+        this.translation("config.simplemagnets.magnets.basicMagnetRange.description", "How far the Basic Magnet picks up items and xp. Reaches %1$sx%1$sx%1$s blocks around the player");
+        this.translation("config.simplemagnets.magnets.advancedMagnetRange", "Advanced Magnet range");
+        this.translation("config.simplemagnets.magnets.advancedMagnetRange.tooltip", "The smallest and largest range players can choose, and the range a new Advanced Magnet starts with");
+        this.translation("config.simplemagnets.coils", "Coils");
+        this.translation("config.simplemagnets.coils.tooltip", "Demagnetization coils keep magnets from picking up items around them");
+        this.translation("config.simplemagnets.coils.basicCoilRange", "Basic coil range");
+        this.translation("config.simplemagnets.coils.basicCoilRange.tooltip", "The smallest and largest range players can choose, and the range a newly placed basic coil starts with");
+        this.translation("config.simplemagnets.coils.basicCoilFilter", "Basic coil has a filter");
+        this.translation("config.simplemagnets.coils.basicCoilFilter.tooltip", "Lets players choose which items a basic coil holds");
+        this.translation("config.simplemagnets.coils.advancedCoilRange", "Advanced coil range");
+        this.translation("config.simplemagnets.coils.advancedCoilRange.tooltip", "The smallest and largest range players can choose, and the range a newly placed advanced coil starts with");
+        this.translation("config.simplemagnets.coils.advancedCoilFilter", "Advanced coil has a filter");
+        this.translation("config.simplemagnets.coils.advancedCoilFilter.tooltip", "Lets players choose which items an advanced coil holds");
+        this.translation("simplemagnets.config_preview.size", "%1$sx%1$sx%1$s blocks");
+        this.translation("simplemagnets.config_preview.sizes", "Smallest %1$s, starts at %2$s, largest %3$s blocks wide");
+        this.translation("simplemagnets.config_preview.tags", "Tags show in a world");
+        this.translation("simplemagnets.config_preview.sound.not_played", "Not played");
     }
 }
