@@ -114,18 +114,22 @@ public class AdvancedMagnet extends MagnetItem {
     @Override
     protected int getRangeItems(ItemStack magnet){
         //noinspection DataFlowIssue
-        return Math.min(Math.max(magnet.has(SETTINGS) ? magnet.get(SETTINGS).itemRange() : SMConfig.advancedMagnetRange.get(), SMConfig.advancedMagnetMinRange.get()), SMConfig.advancedMagnetMaxRange.get());
+        return clampRange(magnet.has(SETTINGS) ? magnet.get(SETTINGS).itemRange() : SMConfig.advancedMagnetRange.get().defaultValue());
     }
 
     @Override
     protected int getRangeXp(ItemStack magnet){
         //noinspection DataFlowIssue
-        return Math.min(Math.max(magnet.has(SETTINGS) ? magnet.get(SETTINGS).xpRange() : SMConfig.advancedMagnetRange.get(), SMConfig.advancedMagnetMinRange.get()), SMConfig.advancedMagnetMaxRange.get());
+        return clampRange(magnet.has(SETTINGS) ? magnet.get(SETTINGS).xpRange() : SMConfig.advancedMagnetRange.get().defaultValue());
+    }
+
+    public static int clampRange(int range){
+        return SMConfig.advancedMagnetRange.get().clamp(range);
     }
 
     @Override
     protected Component getTooltip(){
-        return TextComponents.translation("simplemagnets.advancedmagnet.info", TextComponents.number(SMConfig.advancedMagnetMaxRange.get()).color(ChatFormatting.GOLD).get()).color(ChatFormatting.GRAY).get();
+        return TextComponents.translation("simplemagnets.advancedmagnet.info", TextComponents.number(SMConfig.advancedMagnetRange.get().max()).color(ChatFormatting.GOLD).get()).color(ChatFormatting.GRAY).get();
     }
 
     public record Settings(boolean collectItems, int itemRange, boolean collectXp, int xpRange, boolean isWhitelist,
@@ -133,7 +137,8 @@ public class AdvancedMagnet extends MagnetItem {
 
         public static Settings defaultSettings(){
             //noinspection Java9CollectionFactory
-            return new Settings(true, SMConfig.advancedMagnetRange.get(), true, SMConfig.advancedMagnetRange.get(), false, false, Collections.unmodifiableList(Arrays.asList(new ItemStack[9])));
+            int range = SMConfig.advancedMagnetRange.get().defaultValue();
+            return new Settings(true, range, true, range, false, false, Collections.unmodifiableList(Arrays.asList(new ItemStack[9])));
         }
 
         public Settings{
