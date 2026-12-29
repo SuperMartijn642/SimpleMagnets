@@ -9,19 +9,11 @@ repositories {
     }
 }
 
-configurations {
-    // Papyrus as published, to take its nested jars from
-    papyrusJar
-}
-
 dependencies {
     // Core library
     modImplementation "curse.maven:supermartijn642s-core-lib-454372:${core_library_file}"
     // Papyrus
     modImplementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
-    // Loom drops the jars nested in a mod dependency, but Papyrus requires the one nested in it in dev runs too
-    papyrusJar "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
-    modRuntimeOnly files({ zipTree(configurations.papyrusJar.singleFile).matching { include "META-INF/jars/*.jar" }.files })
 
     // Trinkets
     modCompileOnly "curse.maven:trinkets-341284:${trinkets_file}"
