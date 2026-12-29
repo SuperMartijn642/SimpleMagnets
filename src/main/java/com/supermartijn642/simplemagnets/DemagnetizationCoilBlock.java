@@ -3,6 +3,7 @@ package com.supermartijn642.simplemagnets;
 import com.supermartijn642.core.CommonUtils;
 import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.block.*;
+import com.supermartijn642.papyrus.api.value.IntRangeWithDefault;
 import com.supermartijn642.simplemagnets.gui.DemagnetizationCoilContainer;
 import com.supermartijn642.simplemagnets.gui.FilteredDemagnetizationCoilContainer;
 import net.minecraft.ChatFormatting;
@@ -16,8 +17,8 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -63,13 +64,13 @@ public class DemagnetizationCoilBlock extends BaseBlock implements EntityHolding
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
-    private final Supplier<Integer> maxRange;
+    private final Supplier<IntRangeWithDefault> rangeLimits;
     private final Supplier<Boolean> hasFilter;
     private final Supplier<BaseBlockEntityType<?>> blockEntityType;
 
-    public DemagnetizationCoilBlock(Supplier<Integer> maxRange, Supplier<Boolean> hasFilter, Supplier<BaseBlockEntityType<?>> blockEntityType){
+    public DemagnetizationCoilBlock(Supplier<IntRangeWithDefault> rangeLimits, Supplier<Boolean> hasFilter, Supplier<BaseBlockEntityType<?>> blockEntityType){
         super(false, BlockProperties.create().mapColor(MapColor.COLOR_GRAY).requiresCorrectTool().destroyTime(3).explosionResistance(5).sound(BlockSoundSets.METAL));
-        this.maxRange = maxRange;
+        this.rangeLimits = rangeLimits;
         this.hasFilter = hasFilter;
         this.blockEntityType = blockEntityType;
 
@@ -89,9 +90,9 @@ public class DemagnetizationCoilBlock extends BaseBlock implements EntityHolding
     @Override
     public void appendItemInformation(ItemStack stack, Consumer<Component> info, boolean advanced){
         if(this.hasFilter.get())
-            info.accept(TextComponents.translation("simplemagnets.demagnetization_coil.info.filtered", TextComponents.number(this.maxRange.get()).color(ChatFormatting.GOLD).get()).color(ChatFormatting.GRAY).get());
+            info.accept(TextComponents.translation("simplemagnets.demagnetization_coil.info.filtered", TextComponents.number(this.rangeLimits.get().max()).color(ChatFormatting.GOLD).get()).color(ChatFormatting.GRAY).get());
         else
-            info.accept(TextComponents.translation("simplemagnets.demagnetization_coil.info.no_filter", TextComponents.number(this.maxRange.get()).color(ChatFormatting.GOLD).get()).color(ChatFormatting.GRAY).get());
+            info.accept(TextComponents.translation("simplemagnets.demagnetization_coil.info.no_filter", TextComponents.number(this.rangeLimits.get().max()).color(ChatFormatting.GOLD).get()).color(ChatFormatting.GRAY).get());
     }
 
     @Override
