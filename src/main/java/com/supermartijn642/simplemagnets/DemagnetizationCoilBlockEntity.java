@@ -3,6 +3,7 @@ package com.supermartijn642.simplemagnets;
 import com.supermartijn642.core.block.BaseBlockEntity;
 import com.supermartijn642.core.block.BaseBlockEntityType;
 import com.supermartijn642.core.block.TickableBlockEntity;
+import com.supermartijn642.papyrus.api.value.IntRangeWithDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 /**
  * Created 2/19/2021 by SuperMartijn642
@@ -22,21 +24,21 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     public static class BasicDemagnetizationCoilBlockEntity extends DemagnetizationCoilBlockEntity {
 
         public BasicDemagnetizationCoilBlockEntity(BlockPos pos, BlockState state){
-            super(SimpleMagnets.basic_demagnetization_coil_tile, pos, state, SMConfig.basicCoilMinRange.get(), SMConfig.basicCoilMaxRange.get(), SMConfig.basicCoilRange.get(), SMConfig.basicCoilFilter.get());
+            super(SimpleMagnets.basic_demagnetization_coil_tile, pos, state, SMConfig.basicCoilRange, SMConfig.basicCoilFilter);
         }
     }
 
     public static class AdvancedDemagnetizationCoilBlockEntity extends DemagnetizationCoilBlockEntity {
 
         public AdvancedDemagnetizationCoilBlockEntity(BlockPos pos, BlockState state){
-            super(SimpleMagnets.advanced_demagnetization_coil_tile, pos, state, SMConfig.advancedCoilMinRange.get(), SMConfig.advancedCoilMaxRange.get(), SMConfig.advancedCoilRange.get(), SMConfig.advancedCoilFilter.get());
+            super(SimpleMagnets.advanced_demagnetization_coil_tile, pos, state, SMConfig.advancedCoilRange, SMConfig.advancedCoilFilter);
         }
     }
 
-    private final int minRange;
-    private final int maxRange;
-    private final boolean hasFilter;
+    private final Supplier<IntRangeWithDefault> rangeLimits;
+    private final Supplier<Boolean> hasFilter;
 
+    // These may be outside the limits, so they come back when the limits are widened again
     private int rangeX, rangeY, rangeZ;
     private final List<ItemStack> filter = new ArrayList<>(9), filterView = Collections.unmodifiableList(this.filter);
     private boolean filterWhitelist;
@@ -44,11 +46,10 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     private boolean showRange;
     private Set<ItemEntity> markedItems = new HashSet<>(), previousMarkedItems = new HashSet<>();
 
-    public DemagnetizationCoilBlockEntity(BaseBlockEntityType<?> blockEntityType, BlockPos pos, BlockState state, int minRange, int maxRange, int range, boolean hasFilter){
+    public DemagnetizationCoilBlockEntity(BaseBlockEntityType<?> blockEntityType, BlockPos pos, BlockState state, Supplier<IntRangeWithDefault> rangeLimits, Supplier<Boolean> hasFilter){
         super(blockEntityType, pos, state);
-        this.minRange = minRange;
-        this.maxRange = maxRange;
-        this.rangeX = this.rangeY = this.rangeZ = range;
+        this.rangeLimits = rangeLimits;
+        this.rangeX = this.rangeY = this.rangeZ = rangeLimits.get().defaultValue();
         this.hasFilter = hasFilter;
         for(int i = 0; i < 9; i++)
             this.filter.add(ItemStack.EMPTY);
@@ -89,11 +90,28 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     }
 
     public AABB getArea(){
-        return new AABB(this.worldPosition).inflate(this.rangeX - 1, this.rangeY - 1, this.rangeZ - 1);
+        return createArea(this.worldPosition, this.getRangeX(), this.getRangeY(), this.getRangeZ());
+    }
+
+    public static AABB createArea(BlockPos pos, int rangeX, int rangeY, int rangeZ){
+        return new AABB(pos).inflate(rangeX - 1, rangeY - 1, rangeZ - 1);
+    }
+
+    // The size in blocks of the area
+    public static int getAreaSize(int range){
+        return (range - 1) * 2 + 1;
+    }
+
+    private int clampRange(int range){
+        return this.rangeLimits.get().clamp(range);
+    }
+
+    public boolean hasFilter(){
+        return this.hasFilter.get();
     }
 
     public boolean shouldEffectItem(ItemStack stack){
-        if(!this.hasFilter)
+        if(!this.hasFilter())
             return true;
 
         if(stack.isEmpty())
@@ -108,36 +126,39 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     }
 
     public int getRangeX(){
-        return this.rangeX;
+        return this.clampRange(this.rangeX);
     }
 
     public void setRangeX(int range){
-        int old = this.rangeX;
-        this.rangeX = Math.min(Math.max(range, this.minRange), this.maxRange);
-        if(this.rangeX != old)
-            this.dataChanged();
+        range = this.clampRange(range);
+        if(range == this.getRangeX())
+            return;
+        this.rangeX = range;
+        this.dataChanged();
     }
 
     public int getRangeY(){
-        return this.rangeY;
+        return this.clampRange(this.rangeY);
     }
 
     public void setRangeY(int range){
-        int old = this.rangeY;
-        this.rangeY = Math.min(Math.max(range, this.minRange), this.maxRange);
-        if(this.rangeY != old)
-            this.dataChanged();
+        range = this.clampRange(range);
+        if(range == this.getRangeY())
+            return;
+        this.rangeY = range;
+        this.dataChanged();
     }
 
     public int getRangeZ(){
-        return this.rangeZ;
+        return this.clampRange(this.rangeZ);
     }
 
     public void setRangeZ(int range){
-        int old = this.rangeZ;
-        this.rangeZ = Math.min(Math.max(range, this.minRange), this.maxRange);
-        if(this.rangeZ != old)
-            this.dataChanged();
+        range = this.clampRange(range);
+        if(range == this.getRangeZ())
+            return;
+        this.rangeZ = range;
+        this.dataChanged();
     }
 
     public List<ItemStack> getFilter(){
@@ -145,6 +166,8 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     }
 
     public void updateFilter(int index, ItemStack stack){
+        if(!this.hasFilter())
+            return;
         this.filter.set(index, stack);
         this.dataChanged();
     }
@@ -154,6 +177,8 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     }
 
     public void toggleFilterWhitelist(){
+        if(!this.hasFilter())
+            return;
         this.filterWhitelist = !this.filterWhitelist;
         this.dataChanged();
     }
@@ -163,6 +188,8 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
     }
 
     public void toggleFilterDurability(){
+        if(!this.hasFilter())
+            return;
         this.filterDurability = !this.filterDurability;
         this.dataChanged();
     }
@@ -181,28 +208,26 @@ public class DemagnetizationCoilBlockEntity extends BaseBlockEntity implements T
         output.putInt("rangeX", this.rangeX);
         output.putInt("rangeY", this.rangeY);
         output.putInt("rangeZ", this.rangeZ);
-        if(this.hasFilter){
-            for(int i = 0; i < 9; i++){
-                if(!this.filter.get(i).isEmpty())
-                    output.store("filter" + i, ItemStack.CODEC, this.filter.get(i));
-            }
-            output.putBoolean("filterWhitelist", this.filterWhitelist);
-            output.putBoolean("filterDurability", this.filterDurability);
+        // Always store the filter, so it comes back when the filter is enabled again
+        for(int i = 0; i < 9; i++){
+            if(!this.filter.get(i).isEmpty())
+                output.store("filter" + i, ItemStack.CODEC, this.filter.get(i));
         }
+        output.putBoolean("filterWhitelist", this.filterWhitelist);
+        output.putBoolean("filterDurability", this.filterDurability);
         output.putBoolean("showRange", this.showRange);
     }
 
     @Override
     protected void readData(ValueInput input){
-        this.rangeX = Math.min(Math.max(input.getIntOr("rangeX", 0), this.minRange), this.maxRange);
-        this.rangeY = Math.min(Math.max(input.getIntOr("rangeY", 0), this.minRange), this.maxRange);
-        this.rangeZ = Math.min(Math.max(input.getIntOr("rangeZ", 0), this.minRange), this.maxRange);
-        if(this.hasFilter){
-            for(int i = 0; i < 9; i++)
-                this.filter.set(i, input.read("filter" + i, ItemStack.CODEC).orElse(ItemStack.EMPTY));
-            this.filterWhitelist = input.getBooleanOr("filterWhitelist", false);
-            this.filterDurability = input.getBooleanOr("filterDurability", false);
-        }
+        this.rangeX = input.getIntOr("rangeX", 0);
+        this.rangeY = input.getIntOr("rangeY", 0);
+        this.rangeZ = input.getIntOr("rangeZ", 0);
+        for(int i = 0; i < 9; i++)
+            this.filter.set(i, input.read("filter" + i, ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        this.filterWhitelist = input.getBooleanOr("filterWhitelist", false);
+        // Coils without a filter didn't use to store this, so use the default for those
+        this.filterDurability = input.getBooleanOr("filterDurability", true);
         this.showRange = input.getBooleanOr("showRange", false);
     }
 
