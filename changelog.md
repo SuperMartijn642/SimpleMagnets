@@ -1,3 +1,13 @@
+### Simple Magnets 1.1.13.1
+- Simple Magnets now uses Papyrus, the successor of SuperMartijn642's Config Library
+- Added config option to block items from being picked up by magnets
+- Added previews for magnets, demagnetization coils, and toggle sound and message to the config screen
+- Minimum, maximum, and default range config options are now combined into one option
+- Config changes now apply right away, including to placed demagnetization coils
+- Magnet and demagnetization coil settings can now be different per world
+- Fixed advanced magnet screen showing ranges above the largest allowed range
+- Fixed incorrect description for the `advancedCoilRange` config option
+
 ### Simple Magnets 1.1.13
 - Items and xp now go to the closest player with an active magnet
 - Added checks to prevent malicious actors from sending packets the wrong direction
