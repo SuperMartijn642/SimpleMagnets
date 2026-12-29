@@ -1,4 +1,4 @@
-// 26.3	2026-12-04T23:38:57.852515	Core Lib Generators
+// 26.3	2026-12-29T06:20:45.0570159	Core Lib Generators
 7fef990bd6c67da5b175d33427bc5118acb4f422 assets/minecraft/atlases/blocks.json
 26d34f493ee1473e5cd254ab8ba710e1579e6b7f assets/minecraft/atlases/gui.json
 6215547e026ce8b15c4da6e5766b2b4de36b4a7d assets/simplemagnets/blockstates/advanced_demagnetization_coil.json
@@ -7,7 +7,7 @@ d0b8fe5e994422523c0a49cd9ce6a313fd022079 assets/simplemagnets/items/advancedmagn
 fc22544bda6ed0a14f0e0220837cfb3fa96dd4fd assets/simplemagnets/items/advanced_demagnetization_coil.json
 fd017203b14db06f4fdcaf7c1865b8664565aa7a assets/simplemagnets/items/basicmagnet.json
 9e8204224982a19395c559f33c512dd53db3e8ff assets/simplemagnets/items/basic_demagnetization_coil.json
-fc9f5796bfc156b878aaf357deab6b7604820adf assets/simplemagnets/lang/en_us.json
+46a304d3fae5dd9d8464083fc05c7bc32d5f0146 assets/simplemagnets/lang/en_us.json
 af995f023caf0b51340be30c6915fa8fb8d428cd assets/simplemagnets/models/item/advancedmagnet.json
 1c823d9bf1a79fefaab2244f0863d125e1cd820a assets/simplemagnets/models/item/advanced_demagnetization_coil.json
 437f5b7ebf6dde1a9b9e9f2cfbfb26c8763c2cd4 assets/simplemagnets/models/item/basicmagnet.json
