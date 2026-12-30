@@ -6,7 +6,7 @@ dependencies {
     // Core library
     implementation "curse.maven:supermartijn642s-core-lib-454372:${core_library_file}"
     // Papyrus
-    implementation "curse.maven:supermartijn642s-config-lib-438332:${config_library_file}"
+    implementation "curse.maven:papyrus-config-lib-438332:${papyrus_file}"
 
     // Curios
     compileOnly "curse.maven:curios-309927:${curios_file}"
