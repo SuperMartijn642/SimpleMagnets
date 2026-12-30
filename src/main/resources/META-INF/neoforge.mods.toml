@@ -60,6 +60,6 @@ side = "BOTH"
 [[dependencies.${ mod_id }]]
 modId = "papyrus"
 type = "required"
-versionRange = "${config_library_dependency}"
+versionRange = "${papyrus_dependency}"
 ordering = "NONE"
 side = "BOTH"
