@@ -68,8 +68,14 @@ public class ItemSpawnHandler {
 
     public static boolean markItem(EntityItem item){
         NBTTagCompound data = item.getEntityData();
-        if(data.hasKey(COIL_MARKER))
+        if(data.hasKey(COIL_MARKER)){
+            // Other mods may have removed the tags, so put them back
+            if(!data.hasKey("PreventRemoteMovement"))
+                data.setBoolean("PreventRemoteMovement", true);
+            if(data.getBoolean(COIL_MARKER) && !data.hasKey("AllowMachineRemoteMovement"))
+                data.setBoolean("AllowMachineRemoteMovement", true);
             return true;
+        }
         // Don't take over tags set by other mods
         if(data.hasKey("PreventRemoteMovement"))
             return false;
