@@ -60,8 +60,14 @@ public class ItemSpawnHandler {
 
     public static boolean markItem(ItemEntity item){
         CompoundTag data = item.getPersistentData();
-        if(data.contains(COIL_MARKER))
+        if(data.contains(COIL_MARKER)){
+            // Other mods may have removed the tags, so put them back
+            if(!data.contains("PreventRemoteMovement"))
+                data.putBoolean("PreventRemoteMovement", true);
+            if(data.getBoolean(COIL_MARKER) && !data.contains("AllowMachineRemoteMovement"))
+                data.putBoolean("AllowMachineRemoteMovement", true);
             return true;
+        }
         // Don't take over tags set by other mods
         if(data.contains("PreventRemoteMovement"))
             return false;
