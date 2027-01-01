@@ -1,3 +1,6 @@
+### Simple Magnets 1.1.13.1
+- Fixed demagnetization coils sometimes not protecting items moved by other mods, such as Immersive Engineering's conveyor belts
+
 ### Simple Magnets 1.1.13
 - Items and xp now go to the closest player with an active magnet
 - Added checks to prevent malicious actors from sending packets the wrong direction
