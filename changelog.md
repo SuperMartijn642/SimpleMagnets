@@ -1,3 +1,6 @@
+### Simple Magnets 1.1.13.2
+- Fixed demagnetization coils sometimes not protecting items moved by other mods, such as Immersive Engineering's conveyor belts
+
 ### Simple Magnets 1.1.13.1
 - Simple Magnets now uses Papyrus, the successor of SuperMartijn642's Config Library
 - Added config option to block items from being picked up by magnets
